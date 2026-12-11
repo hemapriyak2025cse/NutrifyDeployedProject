@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Flame, Drumstick, Wheat, Droplets, Plus, Minus, Leaf } from 'lucide-react'
 import { round1 } from '../../utils/nutrition'
-import { getDefaultMealSlotByTime } from '../../utils/userGoals'
+import { MEAL_SLOTS, getDefaultMealSlotByTime } from '../../utils/userGoals'
 
 const QUICK_MULTIPLIERS = [0.5, 1, 1.5, 2, 3]
-const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Dinner']
 
 export default function FoodDetailsModal({
   food,

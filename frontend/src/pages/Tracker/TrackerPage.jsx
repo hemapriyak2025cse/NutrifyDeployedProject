@@ -13,11 +13,13 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack, deleteTrackEntry, getMyTrackByDate } from '../../services/trackService'
 import { formatDisplayDate, getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
 import {
+  MEAL_SLOTS,
   getDailyActivity,
   getDefaultMealSlotByTime,
   getTrackMealSlot,
@@ -42,9 +44,19 @@ export default function TrackerPage() {
   const [addingId, setAddingId] = useState(null)
   const [removingId, setRemovingId] = useState(null)
   const [selectedFood, setSelectedFood] = useState(null)
+  const [searchParams] = useSearchParams()
+  const mealParam = searchParams.get('meal')
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
-  const [mealSlot, setMealSlot] = useState(() => getDefaultMealSlotByTime())
+  const [mealSlot, setMealSlot] = useState(() =>
+    MEAL_SLOTS.includes(mealParam) ? mealParam : getDefaultMealSlotByTime()
+  )
+
+  useEffect(() => {
+    if (MEAL_SLOTS.includes(mealParam)) {
+      setMealSlot(mealParam)
+    }
+  }, [mealParam])
 
   const goals = getUserGoals(user?.id)
   const [activity, setActivity] = useState(() => getDailyActivity(user?.id, selectedDate))
@@ -191,7 +203,7 @@ export default function TrackerPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 glass-nav rounded-full p-1">
-            {['Breakfast', 'Lunch', 'Dinner'].map((slot) => (
+            {MEAL_SLOTS.map((slot) => (
               <button
                 key={slot}
                 type="button"
@@ -439,9 +451,11 @@ export default function TrackerPage() {
                           className="bg-[#07140d] border border-white/15 rounded-lg px-1.5 py-0.5 text-[10px] font-semibold text-emerald-200 focus:outline-none"
                           title="Change meal slot"
                         >
-                          <option value="Breakfast">Breakfast</option>
-                          <option value="Lunch">Lunch</option>
-                          <option value="Dinner">Dinner</option>
+                          {MEAL_SLOTS.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
                         </select>
                         <div className="flex items-center gap-1 shrink-0">
                           <button

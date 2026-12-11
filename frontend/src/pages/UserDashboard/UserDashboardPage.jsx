@@ -21,6 +21,7 @@ import { addFoodToTrack, getMyTrackByDate, getMyTrackHistory } from '../../servi
 import { getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
 import { calculateNutritionScore } from '../../utils/nutritionInsights'
 import {
+  MEAL_SLOTS,
   buildDailyTrendFromHistory,
   getDailyActivity,
   getDailyHydrationMl,
@@ -482,8 +483,8 @@ export default function UserDashboardPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
-            {['Breakfast', 'Lunch', 'Dinner'].map((slot) => {
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {MEAL_SLOTS.map((slot) => {
               const items = mealSlots[slot] || []
               const slotCalories = round1(
                 items.reduce(
@@ -493,41 +494,47 @@ export default function UserDashboardPage() {
                 )
               )
               const primaryFood = items[0]?.foodId
+              const addSlotUrl = `/foods?meal=${encodeURIComponent(slot)}`
 
               return (
                 <div
                   key={slot}
-                  className="glass-subcard rounded-2xl p-2.5 flex flex-col justify-between gap-2 min-h-[145px]"
+                  className="glass-subcard rounded-2xl p-2.5 flex flex-col justify-between gap-2 min-h-[150px]"
                 >
                   {primaryFood ? (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedFood(primaryFood)}
-                      className="text-left group cursor-pointer"
-                    >
-                      <div className="relative h-20 rounded-xl overflow-hidden bg-black/30">
-                        <img
-                          src={primaryFood.image}
-                          alt={primaryFood.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition"
-                        />
-                        <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#4ade80] text-[#052310] flex items-center justify-center text-[10px] font-bold">
-                          ✓
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs font-bold text-white truncate">{slot}</p>
-                      <p className="text-[11px] text-emerald-200/80 font-semibold">
-                        {slotCalories} kcal
-                      </p>
-                      {items.length > 1 && (
-                        <p className="text-[10px] text-emerald-200/55">
-                          +{items.length - 1} more
+                    <div className="flex flex-col justify-between h-full gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFood(primaryFood)}
+                        className="text-left group cursor-pointer"
+                      >
+                        <div className="relative h-20 rounded-xl overflow-hidden bg-black/30">
+                          <img
+                            src={primaryFood.image}
+                            alt={primaryFood.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition"
+                          />
+                          <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#4ade80] text-[#052310] flex items-center justify-center text-[10px] font-bold">
+                            ✓
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs font-bold text-white truncate">{slot}</p>
+                        <p className="text-[11px] text-emerald-200/80 font-semibold">
+                          {slotCalories} kcal
                         </p>
-                      )}
-                    </button>
+                      </button>
+
+                      <Link
+                        to={addSlotUrl}
+                        className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-white/10 hover:bg-emerald-400/25 text-[10px] font-bold text-[#4ade80] transition"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Add {slot === 'Evening Snack' ? 'Snack' : slot}</span>
+                      </Link>
+                    </div>
                   ) : (
                     <Link
-                      to="/foods"
+                      to={addSlotUrl}
                       className="h-full flex flex-col items-center justify-center text-center gap-1.5 py-3 hover:bg-white/5 rounded-xl transition"
                     >
                       <span className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#4ade80]">

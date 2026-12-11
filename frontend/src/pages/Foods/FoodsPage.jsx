@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Search,
   Plus,
@@ -17,6 +17,7 @@ import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack } from '../../services/trackService'
 import { getTodayIso, round1 } from '../../utils/nutrition'
 import {
+  MEAL_SLOTS,
   getDefaultMealSlotByTime,
   saveTrackMealSlot,
   saveTrackQuantity
@@ -32,8 +33,18 @@ export default function FoodsPage() {
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [typeFilter, setTypeFilter] = useState('All')
+  const [searchParams] = useSearchParams()
+  const mealParam = searchParams.get('meal')
   const [trackDate, setTrackDate] = useState(getTodayIso())
-  const [mealSlot, setMealSlot] = useState(() => getDefaultMealSlotByTime())
+  const [mealSlot, setMealSlot] = useState(() =>
+    MEAL_SLOTS.includes(mealParam) ? mealParam : getDefaultMealSlotByTime()
+  )
+
+  useEffect(() => {
+    if (MEAL_SLOTS.includes(mealParam)) {
+      setMealSlot(mealParam)
+    }
+  }, [mealParam])
   const [loading, setLoading] = useState(true)
   const [addingId, setAddingId] = useState(null)
   const [selectedFood, setSelectedFood] = useState(null)
@@ -127,7 +138,7 @@ export default function FoodsPage() {
 
         <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
           <div className="flex items-center gap-1 glass-nav rounded-full p-1">
-            {['Breakfast', 'Lunch', 'Dinner'].map((slot) => (
+            {MEAL_SLOTS.map((slot) => (
               <button
                 key={slot}
                 type="button"

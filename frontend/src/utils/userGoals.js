@@ -74,10 +74,13 @@ export const getGreetingByTime = () => {
   return 'Good Evening'
 }
 
+export const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Evening Snack', 'Dinner']
+
 export const groupTracksByMealSlot = (tracks = []) => {
   const slots = {
     Breakfast: [],
     Lunch: [],
+    'Evening Snack': [],
     Dinner: []
   }
 
@@ -94,6 +97,8 @@ export const groupTracksByMealSlot = (tracks = []) => {
       slots.Breakfast.push(entry)
     } else if (hour >= 11 && hour < 16) {
       slots.Lunch.push(entry)
+    } else if (hour >= 16 && hour < 19) {
+      slots['Evening Snack'].push(entry)
     } else {
       slots.Dinner.push(entry)
     }
@@ -165,6 +170,7 @@ export const getDefaultMealSlotByTime = () => {
   const hour = new Date().getHours()
   if (hour >= 5 && hour < 11) return 'Breakfast'
   if (hour >= 11 && hour < 16) return 'Lunch'
+  if (hour >= 16 && hour < 19) return 'Evening Snack'
   return 'Dinner'
 }
 
@@ -172,7 +178,7 @@ export const getTrackMealSlot = (trackId) => {
   if (!trackId) return null
   try {
     const val = localStorage.getItem(`nutrify_track_meal_${trackId}`)
-    if (val === 'Breakfast' || val === 'Lunch' || val === 'Dinner') return val
+    if (MEAL_SLOTS.includes(val)) return val
     return null
   } catch {
     return null
@@ -181,7 +187,7 @@ export const getTrackMealSlot = (trackId) => {
 
 export const saveTrackMealSlot = (trackId, mealSlot) => {
   if (!trackId) return
-  if (mealSlot === 'Breakfast' || mealSlot === 'Lunch' || mealSlot === 'Dinner') {
+  if (MEAL_SLOTS.includes(mealSlot)) {
     localStorage.setItem(`nutrify_track_meal_${trackId}`, mealSlot)
   }
 }
