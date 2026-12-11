@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { getAllFoods } from '../../../services/foodService'
 import { deleteFood } from '../../../services/adminService'
+import { getFoodFallbackImage, getFoodImage } from '../../../utils/foodImages'
 import FoodDetailsModal from '../../../components/common/FoodDetailsModal'
 import ConfirmDialog from '../../../components/common/ConfirmDialog'
 
@@ -190,8 +191,12 @@ export default function FoodManagementPage({ mode = 'overview' }) {
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-3">
                         <img
-                          src={food.image}
+                          src={getFoodImage(food)}
                           alt={food.name}
+                          onError={(e) => {
+                            const fb = getFoodFallbackImage(food)
+                            if (e.currentTarget.src !== fb) e.currentTarget.src = fb
+                          }}
                           className="w-10 h-10 rounded-lg object-cover bg-[#06110b] shrink-0"
                         />
                         <span className="font-semibold text-white">{food.name}</span>

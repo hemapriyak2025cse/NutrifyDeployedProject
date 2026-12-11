@@ -18,6 +18,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack, deleteTrackEntry, getMyTrackByDate } from '../../services/trackService'
 import { formatDisplayDate, getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
+import { getFoodFallbackImage, getFoodImage } from '../../utils/foodImages'
 import {
   MEAL_SLOTS,
   getDailyActivity,
@@ -327,10 +328,14 @@ export default function TrackerPage() {
                     className="relative h-24 rounded-2xl overflow-hidden bg-black/30 cursor-pointer"
                   >
                     <img
-                      src={food.image}
+                      src={getFoodImage(food)}
                       alt={food.name}
                       loading="lazy"
                       decoding="async"
+                      onError={(e) => {
+                        const fb = getFoodFallbackImage(food)
+                        if (e.currentTarget.src !== fb) e.currentTarget.src = fb
+                      }}
                       className="w-full h-full object-cover hover:scale-105 transition"
                     />
                   </button>
@@ -421,8 +426,12 @@ export default function TrackerPage() {
                           className="flex items-center gap-2.5 text-left min-w-0 flex-1 cursor-pointer"
                         >
                           <img
-                            src={food.image}
+                            src={getFoodImage(food)}
                             alt={food.name}
+                            onError={(e) => {
+                              const fb = getFoodFallbackImage(food)
+                              if (e.currentTarget.src !== fb) e.currentTarget.src = fb
+                            }}
                             className="w-10 h-10 rounded-xl object-cover shrink-0"
                           />
                           <div className="min-w-0">

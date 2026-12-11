@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
 import { X, Scale, Trophy } from 'lucide-react'
+import { getFoodFallbackImage, getFoodImage } from '../../utils/foodImages'
 
 const COMPARE_METRICS = [
   { key: 'calories', label: 'Calories', unit: 'kcal', better: 'lower' },
@@ -59,8 +60,12 @@ export default function FoodCompareModal({ foods = [], onClose }) {
             {[foodA, foodB].map((f) => (
               <div key={f._id} className="glass-subcard rounded-2xl p-3 flex items-center gap-3">
                 <img
-                  src={f.image}
+                  src={getFoodImage(f)}
                   alt={f.name}
+                  onError={(e) => {
+                    const fb = getFoodFallbackImage(f)
+                    if (e.currentTarget.src !== fb) e.currentTarget.src = fb
+                  }}
                   className="w-12 h-12 rounded-xl object-cover shrink-0"
                 />
                 <div className="min-w-0">

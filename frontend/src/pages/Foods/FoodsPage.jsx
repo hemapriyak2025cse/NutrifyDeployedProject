@@ -18,6 +18,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack } from '../../services/trackService'
 import { getTodayIso, round1 } from '../../utils/nutrition'
+import { getFoodFallbackImage, getFoodImage } from '../../utils/foodImages'
 import {
   MEAL_SLOTS,
   getDefaultMealSlotByTime,
@@ -277,10 +278,14 @@ export default function FoodsPage() {
                 >
                   <div className="relative h-40 overflow-hidden bg-black/30">
                     <img
-                      src={food.image}
+                      src={getFoodImage(food)}
                       alt={food.name}
                       loading="lazy"
                       decoding="async"
+                      onError={(e) => {
+                        const fb = getFoodFallbackImage(food)
+                        if (e.currentTarget.src !== fb) e.currentTarget.src = fb
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#081a0f] via-transparent to-black/30" />

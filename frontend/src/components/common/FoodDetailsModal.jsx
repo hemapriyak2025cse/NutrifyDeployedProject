@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Flame, Drumstick, Wheat, Droplets, Plus, Minus, Leaf } from 'lucide-react'
 import { round1 } from '../../utils/nutrition'
+import { getFoodFallbackImage, getFoodImage } from '../../utils/foodImages'
 import { MEAL_SLOTS, getDefaultMealSlotByTime } from '../../utils/userGoals'
 
 const QUICK_MULTIPLIERS = [0.5, 1, 1.5, 2, 3]
@@ -56,11 +57,12 @@ export default function FoodDetailsModal({
         {/* Header image */}
         <div className="relative h-48 bg-[#06100a] shrink-0">
           <img
-            src={food.image}
+            src={getFoodImage(food)}
             alt={food.name}
             className="w-full h-full object-cover opacity-85"
             onError={(e) => {
-              e.currentTarget.style.display = 'none'
+              const fb = getFoodFallbackImage(food)
+              if (e.currentTarget.src !== fb) e.currentTarget.src = fb
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a1910] via-[#0a1910]/40 to-transparent" />

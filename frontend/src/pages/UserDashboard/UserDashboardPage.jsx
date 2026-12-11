@@ -20,6 +20,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { getAllFoods } from '../../services/foodService'
 import { addFoodToTrack, getMyTrackByDate, getMyTrackHistory } from '../../services/trackService'
 import { getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
+import { getFoodFallbackImage, getFoodImage } from '../../utils/foodImages'
 import {
   USER_PURPOSES,
   calculateNutritionScore,
@@ -529,8 +530,12 @@ export default function UserDashboardPage() {
                       >
                         <div className="relative h-20 rounded-xl overflow-hidden bg-black/30">
                           <img
-                            src={primaryFood.image}
+                            src={getFoodImage(primaryFood)}
                             alt={primaryFood.name}
+                            onError={(e) => {
+                              const fb = getFoodFallbackImage(primaryFood)
+                              if (e.currentTarget.src !== fb) e.currentTarget.src = fb
+                            }}
                             className="w-full h-full object-cover group-hover:scale-105 transition"
                           />
                           <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#4ade80] text-[#052310] flex items-center justify-center text-[10px] font-bold">
@@ -676,10 +681,14 @@ export default function UserDashboardPage() {
                   className="flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
                 >
                   <img
-                    src={food.image}
+                    src={getFoodImage(food)}
                     alt={food.name}
                     loading="lazy"
                     decoding="async"
+                    onError={(e) => {
+                      const fb = getFoodFallbackImage(food)
+                      if (e.currentTarget.src !== fb) e.currentTarget.src = fb
+                    }}
                     className="w-12 h-12 rounded-xl object-cover shrink-0 border border-white/10"
                   />
                   <div className="min-w-0">
