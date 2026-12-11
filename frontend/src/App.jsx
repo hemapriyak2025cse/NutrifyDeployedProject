@@ -7,6 +7,7 @@ import UserLayout from './layouts/UserLayout'
 import AdminLayout from './layouts/AdminLayout'
 import LoginPage from './pages/Login/LoginPage'
 import RegisterPage from './pages/Register/RegisterPage'
+import WelcomePage from './pages/Welcome/WelcomePage'
 import UserDashboardPage from './pages/UserDashboard/UserDashboardPage'
 import FoodsPage from './pages/Foods/FoodsPage'
 import TrackerPage from './pages/Tracker/TrackerPage'
@@ -33,7 +34,8 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<RootRedirect />} />
+          <Route path="/" element={<WelcomePage />} />
+          <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 

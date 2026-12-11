@@ -79,6 +79,38 @@
   }
 }
 
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 42s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 48s linear infinite;
+  will-change: transform;
+}
+
 .animate-float-orb {
   animation: floatOrb 16s ease-in-out infinite alternate;
   will-change: transform;
@@ -126,7 +158,9 @@
   .animate-orbit-spin,
   .animate-pulse-glow,
   .animate-fade-up,
-  .animate-scale-in {
+  .animate-scale-in,
+  .animate-marquee-left,
+  .animate-marquee-right {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
