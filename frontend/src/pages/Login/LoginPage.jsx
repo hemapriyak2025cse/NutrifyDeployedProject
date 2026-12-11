@@ -55,7 +55,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-3 sm:p-6 relative overflow-hidden">
-      <MovingFoodsBackdrop opacityClass="opacity-50" />
+      <MovingFoodsBackdrop opacityClass="opacity-80" />
 
       <div className="w-full max-w-5xl rounded-3xl overflow-hidden border border-emerald-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.75)] grid grid-cols-1 lg:grid-cols-2 bg-[#07100b]/95 backdrop-blur-xl relative z-10 animate-scale-in">
         {/* Left Hero Panel */}

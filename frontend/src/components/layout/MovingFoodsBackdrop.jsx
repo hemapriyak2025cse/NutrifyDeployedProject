@@ -97,20 +97,21 @@ function FoodMarqueeRow({ items, direction = 'left', tiltClass = '-rotate-2', ex
   )
 }
 
-export default function MovingFoodsBackdrop({ opacityClass = 'opacity-45' }) {
+export default function MovingFoodsBackdrop({ opacityClass = 'opacity-65' }) {
   return (
     <>
       <NatureBackdrop />
       <div
         aria-hidden="true"
-        className={`fixed inset-0 -z-[5] pointer-events-none select-none overflow-hidden flex flex-col justify-center gap-8 ${opacityClass}`}
+        className={`fixed inset-0 -z-[5] pointer-events-none select-none overflow-hidden flex flex-col justify-between py-5 gap-6 ${opacityClass}`}
       >
-        <FoodMarqueeRow items={MOVING_FOODS_ROW_1} direction="left" tiltClass="-rotate-2" />
+        <FoodMarqueeRow items={MOVING_FOODS_ROW_1} direction="left" tiltClass="-rotate-1" />
         <FoodMarqueeRow items={MOVING_FOODS_ROW_2} direction="right" tiltClass="rotate-1" />
+        <FoodMarqueeRow items={MOVING_FOODS_ROW_3} direction="left" tiltClass="-rotate-1" />
         <FoodMarqueeRow
-          items={MOVING_FOODS_ROW_3}
-          direction="left"
-          tiltClass="-rotate-1"
+          items={MOVING_FOODS_ROW_2}
+          direction="right"
+          tiltClass="rotate-1"
           extraClass="hidden sm:flex"
         />
 
@@ -118,7 +119,7 @@ export default function MovingFoodsBackdrop({ opacityClass = 'opacity-45' }) {
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 45%, rgba(6, 20, 12, 0.5) 0%, rgba(5, 16, 10, 0.78) 78%)'
+              'radial-gradient(circle at 50% 50%, rgba(6, 20, 12, 0.25) 0%, rgba(5, 16, 10, 0.55) 85%)'
           }}
         />
       </div>
