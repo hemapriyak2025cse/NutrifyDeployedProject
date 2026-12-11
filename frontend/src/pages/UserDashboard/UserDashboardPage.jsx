@@ -23,10 +23,12 @@ import {
   getDailyActivity,
   getDailyHydrationMl,
   getGreetingByTime,
+  getTrackQuantity,
   getUserGoals,
   groupTracksByMealSlot,
   saveDailyActivity,
-  saveDailyHydrationMl
+  saveDailyHydrationMl,
+  saveTrackQuantity
 } from '../../utils/userGoals'
 import CircularProgress from '../../components/common/CircularProgress'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
@@ -136,12 +138,16 @@ export default function UserDashboardPage() {
     setActivity(next)
   }
 
-  const handleQuickAddFood = async (food) => {
+  const handleQuickAddFood = async (food, multiplier = 1) => {
     setAddingId(food._id)
     setToast('')
     try {
-      await addFoodToTrack({ foodId: food._id, date: todayIso })
-      setToast(`Added "${food.name}" (${food.calories} kcal) to today's log.`)
+      const res = await addFoodToTrack({ foodId: food._id, date: todayIso })
+      if (res?.data?._id) {
+        saveTrackQuantity(res.data._id, multiplier)
+      }
+      const scaledCals = round1((Number(food.calories) || 0) * multiplier)
+      setToast(`Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to today's log.`)
       setSelectedFood(null)
       await loadDashboard()
     } catch (err) {
@@ -461,9 +467,12 @@ export default function UserDashboardPage() {
           <div className="grid grid-cols-3 gap-2.5">
             {['Breakfast', 'Lunch', 'Dinner'].map((slot) => {
               const items = mealSlots[slot] || []
-              const slotCalories = items.reduce(
-                (sum, t) => sum + (Number(t?.foodId?.calories) || 0),
-                0
+              const slotCalories = round1(
+                items.reduce(
+                  (sum, t) =>
+                    sum + (Number(t?.foodId?.calories) || 0) * getTrackQuantity(t._id).multiplier,
+                  0
+                )
               )
               const primaryFood = items[0]?.foodId
 

@@ -3,6 +3,7 @@ import {
   CalendarDays,
   Search,
   Plus,
+  Minus,
   Trash2,
   Flame,
   Footprints,
@@ -15,8 +16,15 @@ import {
 import { useAuth } from '../../hooks/useAuth'
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack, deleteTrackEntry, getMyTrackByDate } from '../../services/trackService'
-import { formatDateTime, formatDisplayDate, getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
-import { getDailyActivity, getUserGoals, saveDailyActivity } from '../../utils/userGoals'
+import { formatDisplayDate, getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
+import {
+  getDailyActivity,
+  getTrackQuantity,
+  getUserGoals,
+  removeTrackQuantity,
+  saveDailyActivity,
+  saveTrackQuantity
+} from '../../utils/userGoals'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
 
 export default function TrackerPage() {
@@ -91,13 +99,19 @@ export default function TrackerPage() {
     loadFoods(query)
   }
 
-  const handleTrackFood = async (food) => {
+  const [, setQtyTick] = useState(0)
+
+  const handleTrackFood = async (food, multiplier = 1) => {
     setAddingId(food._id)
     setToast('')
     setError('')
     try {
-      await addFoodToTrack({ foodId: food._id, date: selectedDate })
-      setToast(`Added "${food.name}" to ${selectedDate}.`)
+      const res = await addFoodToTrack({ foodId: food._id, date: selectedDate })
+      if (res?.data?._id) {
+        saveTrackQuantity(res.data._id, multiplier)
+      }
+      const scaledCals = round1((Number(food.calories) || 0) * multiplier)
+      setToast(`Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to ${selectedDate}.`)
       setSelectedFood(null)
       await loadTracks()
     } catch (err) {
@@ -107,12 +121,18 @@ export default function TrackerPage() {
     }
   }
 
+  const handleChangeEntryQty = (trackId, nextMultiplier) => {
+    saveTrackQuantity(trackId, nextMultiplier)
+    setQtyTick((v) => v + 1)
+  }
+
   const handleDeleteEntry = async (trackId, foodName) => {
     setRemovingId(trackId)
     setToast('')
     setError('')
     try {
       await deleteTrackEntry(trackId)
+      removeTrackQuantity(trackId)
       setTracks((prev) => prev.filter((item) => item._id !== trackId))
       setToast(`Removed "${foodName || 'entry'}" from ${selectedDate}.`)
     } catch (err) {
@@ -344,38 +364,68 @@ export default function TrackerPage() {
                 {tracks.map((entry) => {
                   const food = entry.foodId
                   if (!food) return null
+                  const mult = getTrackQuantity(entry._id).multiplier
+                  const scaledCals = round1((Number(food.calories) || 0) * mult)
+                  const scaledAmount = round1((Number(food.servingSize) || 100) * mult)
                   return (
                     <div
                       key={entry._id}
-                      className="glass-subcard rounded-2xl p-2.5 flex items-center justify-between gap-2.5"
+                      className="glass-subcard rounded-2xl p-2.5 space-y-2"
                     >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedFood(food)}
-                        className="flex items-center gap-2.5 text-left min-w-0 flex-1 cursor-pointer"
-                      >
-                        <img
-                          src={food.image}
-                          alt={food.name}
-                          className="w-10 h-10 rounded-xl object-cover shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-white truncate">{food.name}</p>
-                          <p className="text-[10px] text-emerald-200/65 truncate">
-                            {food.calories} kcal • {formatDateTime(entry.createdAt)}
-                          </p>
-                        </div>
-                      </button>
+                      <div className="flex items-center justify-between gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedFood(food)}
+                          className="flex items-center gap-2.5 text-left min-w-0 flex-1 cursor-pointer"
+                        >
+                          <img
+                            src={food.image}
+                            alt={food.name}
+                            className="w-10 h-10 rounded-xl object-cover shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-white truncate">{food.name}</p>
+                            <p className="text-[10px] text-emerald-200/75 truncate">
+                              <strong className="text-[#4ade80]">{scaledCals} kcal</strong> • {scaledAmount} {food.servingUnit}
+                            </p>
+                          </div>
+                        </button>
 
-                      <button
-                        type="button"
-                        disabled={removingId === entry._id}
-                        onClick={() => handleDeleteEntry(entry._id, food.name)}
-                        className="p-1.5 rounded-xl bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 disabled:opacity-50 cursor-pointer shrink-0"
-                        title="Remove entry"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        <button
+                          type="button"
+                          disabled={removingId === entry._id}
+                          onClick={() => handleDeleteEntry(entry._id, food.name)}
+                          className="p-1.5 rounded-xl bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 disabled:opacity-50 cursor-pointer shrink-0"
+                          title="Remove entry"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10 text-[10px]">
+                        <span className="text-emerald-100/65 truncate">
+                          P {round1(food.protein * mult)}g • C {round1(food.carbs * mult)}g • F {round1(food.fats * mult)}g
+                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleChangeEntryQty(entry._id, Math.max(0.25, round1(mult - 0.25)))}
+                            className="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                            title="Decrease quantity"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="px-1.5 font-bold text-white">{mult}x</span>
+                          <button
+                            type="button"
+                            onClick={() => handleChangeEntryQty(entry._id, Math.min(50, round1(mult + 0.25)))}
+                            className="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                            title="Increase quantity"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )
                 })}

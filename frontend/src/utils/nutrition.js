@@ -1,3 +1,5 @@
+import { getTrackQuantity } from './userGoals'
+
 export const getTodayIso = () => {
   const now = new Date()
   const y = now.getFullYear()
@@ -36,17 +38,18 @@ export const sumNutrition = (tracks = []) => {
     (acc, entry) => {
       const food = entry?.foodId
       if (!food) return acc
-      acc.calories += Number(food.calories) || 0
-      acc.protein += Number(food.protein) || 0
-      acc.carbs += Number(food.carbs) || 0
-      acc.fats += Number(food.fats) || 0
-      acc.fiber += Number(food.fiber) || 0
-      acc.sugar += Number(food.sugar) || 0
-      acc.sodium += Number(food.sodium) || 0
-      acc.potassium += Number(food.potassium) || 0
-      acc.vitaminC += Number(food.vitaminC) || 0
-      acc.calcium += Number(food.calcium) || 0
-      acc.iron += Number(food.iron) || 0
+      const mult = getTrackQuantity(entry._id).multiplier
+      acc.calories += (Number(food.calories) || 0) * mult
+      acc.protein += (Number(food.protein) || 0) * mult
+      acc.carbs += (Number(food.carbs) || 0) * mult
+      acc.fats += (Number(food.fats) || 0) * mult
+      acc.fiber += (Number(food.fiber) || 0) * mult
+      acc.sugar += (Number(food.sugar) || 0) * mult
+      acc.sodium += (Number(food.sodium) || 0) * mult
+      acc.potassium += (Number(food.potassium) || 0) * mult
+      acc.vitaminC += (Number(food.vitaminC) || 0) * mult
+      acc.calcium += (Number(food.calcium) || 0) * mult
+      acc.iron += (Number(food.iron) || 0) * mult
       acc.items += 1
       return acc
     },

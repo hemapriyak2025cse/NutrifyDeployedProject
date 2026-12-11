@@ -13,7 +13,8 @@ import {
 } from 'lucide-react'
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack } from '../../services/trackService'
-import { getTodayIso } from '../../utils/nutrition'
+import { getTodayIso, round1 } from '../../utils/nutrition'
+import { saveTrackQuantity } from '../../utils/userGoals'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
 
 const PROMO_BOWL_IMG =
@@ -68,13 +69,17 @@ export default function FoodsPage() {
     fetchFoods(query)
   }
 
-  const handleAddFood = async (food) => {
+  const handleAddFood = async (food, multiplier = 1) => {
     setAddingId(food._id)
     setToast('')
     setError('')
     try {
-      await addFoodToTrack({ foodId: food._id, date: trackDate })
-      setToast(`Added "${food.name}" to your tracker for ${trackDate}.`)
+      const res = await addFoodToTrack({ foodId: food._id, date: trackDate })
+      if (res?.data?._id) {
+        saveTrackQuantity(res.data._id, multiplier)
+      }
+      const scaledCals = round1((Number(food.calories) || 0) * multiplier)
+      setToast(`Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to your tracker for ${trackDate}.`)
       setSelectedFood(null)
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to add food to tracker.')

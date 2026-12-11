@@ -116,12 +116,41 @@ export const buildDailyTrendFromHistory = (history = [], daysCount = 7) => {
     if (!food || !entry?.date) return
     const bucket = map.get(entry.date)
     if (!bucket) return
-    bucket.calories += Number(food.calories) || 0
-    bucket.protein += Number(food.protein) || 0
-    bucket.carbs += Number(food.carbs) || 0
-    bucket.fats += Number(food.fats) || 0
+    const mult = getTrackQuantity(entry._id).multiplier
+    bucket.calories += (Number(food.calories) || 0) * mult
+    bucket.protein += (Number(food.protein) || 0) * mult
+    bucket.carbs += (Number(food.carbs) || 0) * mult
+    bucket.fats += (Number(food.fats) || 0) * mult
     bucket.meals += 1
   })
 
   return orderedKeys.map((item) => map.get(item.key))
+}
+
+export const getTrackQuantity = (trackId) => {
+  if (!trackId) return { multiplier: 1, servings: 1 }
+  try {
+    const raw = localStorage.getItem(`nutrify_track_qty_${trackId}`)
+    if (!raw) return { multiplier: 1, servings: 1 }
+    const parsed = JSON.parse(raw)
+    const multiplier = Math.max(0.1, Number(parsed.multiplier) || 1)
+    return { multiplier, servings: multiplier }
+  } catch {
+    return { multiplier: 1, servings: 1 }
+  }
+}
+
+export const saveTrackQuantity = (trackId, multiplier) => {
+  if (!trackId) return 1
+  const safe = Math.max(0.1, Math.min(50, Math.round((Number(multiplier) || 1) * 100) / 100))
+  localStorage.setItem(
+    `nutrify_track_qty_${trackId}`,
+    JSON.stringify({ multiplier: safe, servings: safe })
+  )
+  return safe
+}
+
+export const removeTrackQuantity = (trackId) => {
+  if (!trackId) return
+  localStorage.removeItem(`nutrify_track_qty_${trackId}`)
 }
