@@ -54,7 +54,7 @@ export default function UserLayout() {
   const handleLogout = () => {
     setProfileOpen(false)
     logout()
-    navigate('/login', { replace: true })
+    navigate('/', { replace: true })
   }
 
   const initials = (user?.name || user?.email || 'U')

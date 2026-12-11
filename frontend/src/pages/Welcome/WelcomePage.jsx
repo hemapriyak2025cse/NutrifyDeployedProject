@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Leaf,
   LogIn,
+  LogOut,
   UserPlus
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
@@ -127,7 +128,7 @@ const STEPS = [
 ]
 
 export default function WelcomePage() {
-  const { isAuthenticated, isAdmin } = useAuth()
+  const { isAuthenticated, isAdmin, logout } = useAuth()
   const dashboardPath = isAdmin ? '/admin/dashboard' : '/dashboard'
 
   return (
@@ -230,13 +231,23 @@ export default function WelcomePage() {
 
           <div className="flex items-center gap-2.5">
             {isAuthenticated ? (
-              <Link
-                to={dashboardPath}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs sm:text-sm font-bold shadow-[0_0_20px_rgba(74,222,128,0.4)] hover:brightness-110 transition"
-              >
-                <span>Open Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <>
+                <Link
+                  to={dashboardPath}
+                  className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs sm:text-sm font-bold shadow-[0_0_20px_rgba(74,222,128,0.4)] hover:brightness-110 transition"
+                >
+                  <span>Open Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => logout()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-500/15 border border-rose-400/30 hover:bg-rose-500/25 text-xs sm:text-sm font-semibold text-rose-200 transition cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Logout</span>
+                </button>
+              </>
             ) : (
               <>
                 <Link
@@ -281,13 +292,23 @@ export default function WelcomePage() {
 
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             {isAuthenticated ? (
-              <Link
-                to={dashboardPath}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] font-bold text-sm sm:text-base shadow-[0_0_30px_rgba(74,222,128,0.45)] hover:brightness-110 transition"
-              >
-                <span>Go to Your Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <>
+                <Link
+                  to={dashboardPath}
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] font-bold text-sm sm:text-base shadow-[0_0_30px_rgba(74,222,128,0.45)] hover:brightness-110 transition"
+                >
+                  <span>Go to Your Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => logout()}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full glass-card border-rose-400/30 text-rose-200 font-semibold text-sm sm:text-base hover:bg-rose-500/15 transition cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </button>
+              </>
             ) : (
               <>
                 <Link
