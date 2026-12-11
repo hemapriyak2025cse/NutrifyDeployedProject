@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
   Search,
@@ -15,7 +16,11 @@ import {
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack } from '../../services/trackService'
 import { getTodayIso, round1 } from '../../utils/nutrition'
-import { saveTrackQuantity } from '../../utils/userGoals'
+import {
+  getDefaultMealSlotByTime,
+  saveTrackMealSlot,
+  saveTrackQuantity
+} from '../../utils/userGoals'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
 import FoodCompareModal from '../../components/common/FoodCompareModal'
 
@@ -28,6 +33,7 @@ export default function FoodsPage() {
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [typeFilter, setTypeFilter] = useState('All')
   const [trackDate, setTrackDate] = useState(getTodayIso())
+  const [mealSlot, setMealSlot] = useState(() => getDefaultMealSlotByTime())
   const [loading, setLoading] = useState(true)
   const [addingId, setAddingId] = useState(null)
   const [selectedFood, setSelectedFood] = useState(null)
@@ -77,12 +83,15 @@ export default function FoodsPage() {
     setCompareList((prev) => {
       const exists = prev.some((item) => item._id === food._id)
       if (exists) return prev.filter((item) => item._id !== food._id)
-      if (prev.length >= 2) return [prev[1], food]
-      return [...prev, food]
+      const next = prev.length >= 2 ? [prev[1], food] : [...prev, food]
+      if (next.length === 2) {
+        setShowCompareModal(true)
+      }
+      return next
     })
   }
 
-  const handleAddFood = async (food, multiplier = 1) => {
+  const handleAddFood = async (food, multiplier = 1, chosenSlot = mealSlot) => {
     setAddingId(food._id)
     setToast('')
     setError('')
@@ -90,9 +99,12 @@ export default function FoodsPage() {
       const res = await addFoodToTrack({ foodId: food._id, date: trackDate })
       if (res?.data?._id) {
         saveTrackQuantity(res.data._id, multiplier)
+        saveTrackMealSlot(res.data._id, chosenSlot)
       }
       const scaledCals = round1((Number(food.calories) || 0) * multiplier)
-      setToast(`Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to your tracker for ${trackDate}.`)
+      setToast(
+        `Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to ${chosenSlot} on ${trackDate}.`
+      )
       setSelectedFood(null)
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to add food to tracker.')
@@ -113,15 +125,34 @@ export default function FoodsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 glass-nav rounded-full px-4 py-2 self-start lg:self-auto">
-          <Calendar className="w-4 h-4 text-[#4ade80]" />
-          <span className="text-xs text-emerald-100/75 font-medium">Log Date:</span>
-          <input
-            type="date"
-            value={trackDate}
-            onChange={(e) => setTrackDate(e.target.value)}
-            className="bg-transparent text-xs font-bold text-white focus:outline-none"
-          />
+        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+          <div className="flex items-center gap-1 glass-nav rounded-full p-1">
+            {['Breakfast', 'Lunch', 'Dinner'].map((slot) => (
+              <button
+                key={slot}
+                type="button"
+                onClick={() => setMealSlot(slot)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  mealSlot === slot
+                    ? 'bg-[#4ade80] text-[#052310]'
+                    : 'text-emerald-100/75 hover:text-white'
+                }`}
+              >
+                {slot}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2.5 glass-nav rounded-full px-4 py-2">
+            <Calendar className="w-4 h-4 text-[#4ade80]" />
+            <span className="text-xs text-emerald-100/75 font-medium">Log Date:</span>
+            <input
+              type="date"
+              value={trackDate}
+              onChange={(e) => setTrackDate(e.target.value)}
+              className="bg-transparent text-xs font-bold text-white focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
@@ -356,6 +387,7 @@ export default function FoodsPage() {
         onClose={() => setSelectedFood(null)}
         onAddTrack={handleAddFood}
         adding={Boolean(addingId)}
+        defaultMealSlot={mealSlot}
       />
 
       <FoodCompareModal
@@ -363,32 +395,34 @@ export default function FoodsPage() {
         onClose={() => setShowCompareModal(false)}
       />
 
-      {compareList.length > 0 && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 glass-nav rounded-full px-5 py-2.5 flex items-center gap-4 shadow-2xl border border-emerald-400/35">
-          <span className="text-xs font-semibold text-white">
-            Compare ({compareList.length}/2):{' '}
-            <span className="text-[#4ade80]">
-              {compareList.map((f) => f.name).join(' vs ')}
+      {compareList.length > 0 &&
+        createPortal(
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] glass-nav rounded-full px-5 py-2.5 flex items-center gap-4 shadow-2xl border border-emerald-400/35">
+            <span className="text-xs font-semibold text-white">
+              Compare ({compareList.length}/2):{' '}
+              <span className="text-[#4ade80]">
+                {compareList.map((f) => f.name).join(' vs ')}
+              </span>
             </span>
-          </span>
-          {compareList.length === 2 && (
+            {compareList.length === 2 && (
+              <button
+                type="button"
+                onClick={() => setShowCompareModal(true)}
+                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs font-bold cursor-pointer"
+              >
+                Compare Now
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setShowCompareModal(true)}
-              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs font-bold cursor-pointer"
+              onClick={() => setCompareList([])}
+              className="text-xs text-rose-300 hover:text-rose-200 cursor-pointer"
             >
-              Compare Now
+              Clear
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setCompareList([])}
-            className="text-xs text-rose-300 hover:text-rose-200 cursor-pointer"
-          >
-            Clear
-          </button>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   )
 }

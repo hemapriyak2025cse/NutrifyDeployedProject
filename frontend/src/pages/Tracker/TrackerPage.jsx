@@ -19,10 +19,13 @@ import { addFoodToTrack, deleteTrackEntry, getMyTrackByDate } from '../../servic
 import { formatDisplayDate, getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
 import {
   getDailyActivity,
+  getDefaultMealSlotByTime,
+  getTrackMealSlot,
   getTrackQuantity,
   getUserGoals,
   removeTrackQuantity,
   saveDailyActivity,
+  saveTrackMealSlot,
   saveTrackQuantity
 } from '../../utils/userGoals'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
@@ -41,6 +44,7 @@ export default function TrackerPage() {
   const [selectedFood, setSelectedFood] = useState(null)
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
+  const [mealSlot, setMealSlot] = useState(() => getDefaultMealSlotByTime())
 
   const goals = getUserGoals(user?.id)
   const [activity, setActivity] = useState(() => getDailyActivity(user?.id, selectedDate))
@@ -101,7 +105,7 @@ export default function TrackerPage() {
 
   const [, setQtyTick] = useState(0)
 
-  const handleTrackFood = async (food, multiplier = 1) => {
+  const handleTrackFood = async (food, multiplier = 1, chosenSlot = mealSlot) => {
     setAddingId(food._id)
     setToast('')
     setError('')
@@ -109,9 +113,10 @@ export default function TrackerPage() {
       const res = await addFoodToTrack({ foodId: food._id, date: selectedDate })
       if (res?.data?._id) {
         saveTrackQuantity(res.data._id, multiplier)
+        saveTrackMealSlot(res.data._id, chosenSlot)
       }
       const scaledCals = round1((Number(food.calories) || 0) * multiplier)
-      setToast(`Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to ${selectedDate}.`)
+      setToast(`Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to ${chosenSlot} on ${selectedDate}.`)
       setSelectedFood(null)
       await loadTracks()
     } catch (err) {
@@ -119,6 +124,11 @@ export default function TrackerPage() {
     } finally {
       setAddingId(null)
     }
+  }
+
+  const handleChangeEntryMeal = (trackId, nextSlot) => {
+    saveTrackMealSlot(trackId, nextSlot)
+    setQtyTick((v) => v + 1)
   }
 
   const handleChangeEntryQty = (trackId, nextMultiplier) => {
@@ -180,6 +190,23 @@ export default function TrackerPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 glass-nav rounded-full p-1">
+            {['Breakfast', 'Lunch', 'Dinner'].map((slot) => (
+              <button
+                key={slot}
+                type="button"
+                onClick={() => setMealSlot(slot)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  mealSlot === slot
+                    ? 'bg-[#4ade80] text-[#052310]'
+                    : 'text-emerald-100/75 hover:text-white'
+                }`}
+              >
+                {slot}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             onClick={() => shiftDate(-1)}
@@ -367,6 +394,7 @@ export default function TrackerPage() {
                   const food = entry.foodId
                   if (!food) return null
                   const mult = getTrackQuantity(entry._id).multiplier
+                  const activeSlot = getTrackMealSlot(entry._id) || mealSlot
                   const scaledCals = round1((Number(food.calories) || 0) * mult)
                   const scaledAmount = round1((Number(food.servingSize) || 100) * mult)
                   return (
@@ -405,9 +433,16 @@ export default function TrackerPage() {
                       </div>
 
                       <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10 text-[10px]">
-                        <span className="text-emerald-100/65 truncate">
-                          P {round1(food.protein * mult)}g • C {round1(food.carbs * mult)}g • F {round1(food.fats * mult)}g
-                        </span>
+                        <select
+                          value={activeSlot}
+                          onChange={(e) => handleChangeEntryMeal(entry._id, e.target.value)}
+                          className="bg-[#07140d] border border-white/15 rounded-lg px-1.5 py-0.5 text-[10px] font-semibold text-emerald-200 focus:outline-none"
+                          title="Change meal slot"
+                        >
+                          <option value="Breakfast">Breakfast</option>
+                          <option value="Lunch">Lunch</option>
+                          <option value="Dinner">Dinner</option>
+                        </select>
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
@@ -487,6 +522,7 @@ export default function TrackerPage() {
         onClose={() => setSelectedFood(null)}
         onAddTrack={handleTrackFood}
         adding={Boolean(addingId)}
+        defaultMealSlot={mealSlot}
       />
     </div>
   )

@@ -2,15 +2,25 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Flame, Drumstick, Wheat, Droplets, Plus, Minus, Leaf } from 'lucide-react'
 import { round1 } from '../../utils/nutrition'
+import { getDefaultMealSlotByTime } from '../../utils/userGoals'
 
 const QUICK_MULTIPLIERS = [0.5, 1, 1.5, 2, 3]
+const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Dinner']
 
-export default function FoodDetailsModal({ food, onClose, onAddTrack, adding = false }) {
+export default function FoodDetailsModal({
+  food,
+  onClose,
+  onAddTrack,
+  adding = false,
+  defaultMealSlot
+}) {
   const [multiplier, setMultiplier] = useState(1)
+  const [mealSlot, setMealSlot] = useState(defaultMealSlot || getDefaultMealSlotByTime())
 
   useEffect(() => {
     setMultiplier(1)
-  }, [food?._id])
+    setMealSlot(defaultMealSlot || getDefaultMealSlotByTime())
+  }, [food?._id, defaultMealSlot])
 
   if (!food) return null
 
@@ -166,6 +176,26 @@ export default function FoodDetailsModal({ food, onClose, onAddTrack, adding = f
                   />
                 </div>
               </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="text-xs font-semibold text-emerald-200/75">Meal Slot</span>
+                <div className="flex gap-1.5">
+                  {MEAL_SLOTS.map((slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      onClick={() => setMealSlot(slot)}
+                      className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+                        mealSlot === slot
+                          ? 'bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310]'
+                          : 'bg-white/10 text-emerald-100 hover:bg-white/20'
+                      }`}
+                    >
+                      {slot}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
@@ -236,7 +266,7 @@ export default function FoodDetailsModal({ food, onClose, onAddTrack, adding = f
             <button
               type="button"
               disabled={adding}
-              onClick={() => onAddTrack(food, multiplier)}
+              onClick={() => onAddTrack(food, multiplier, mealSlot)}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] font-bold text-sm shadow-[0_8px_20px_rgba(34,197,94,0.3)] hover:brightness-110 disabled:opacity-60 flex items-center gap-2 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />

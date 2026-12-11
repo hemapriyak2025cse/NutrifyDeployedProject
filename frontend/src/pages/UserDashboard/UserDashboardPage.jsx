@@ -24,12 +24,14 @@ import {
   buildDailyTrendFromHistory,
   getDailyActivity,
   getDailyHydrationMl,
+  getDefaultMealSlotByTime,
   getGreetingByTime,
   getTrackQuantity,
   getUserGoals,
   groupTracksByMealSlot,
   saveDailyActivity,
   saveDailyHydrationMl,
+  saveTrackMealSlot,
   saveTrackQuantity
 } from '../../utils/userGoals'
 import CircularProgress from '../../components/common/CircularProgress'
@@ -140,16 +142,21 @@ export default function UserDashboardPage() {
     setActivity(next)
   }
 
-  const handleQuickAddFood = async (food, multiplier = 1) => {
+  const handleQuickAddFood = async (
+    food,
+    multiplier = 1,
+    mealSlot = getDefaultMealSlotByTime()
+  ) => {
     setAddingId(food._id)
     setToast('')
     try {
       const res = await addFoodToTrack({ foodId: food._id, date: todayIso })
       if (res?.data?._id) {
         saveTrackQuantity(res.data._id, multiplier)
+        saveTrackMealSlot(res.data._id, mealSlot)
       }
       const scaledCals = round1((Number(food.calories) || 0) * multiplier)
-      setToast(`Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to today's log.`)
+      setToast(`Added "${food.name}" (${multiplier}x • ${scaledCals} kcal) to ${mealSlot}.`)
       setSelectedFood(null)
       await loadDashboard()
     } catch (err) {
