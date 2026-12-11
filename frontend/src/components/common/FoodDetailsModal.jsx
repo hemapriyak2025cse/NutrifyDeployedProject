@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X, Flame, Drumstick, Wheat, Droplets, Plus, Minus, Leaf } from 'lucide-react'
 import { round1 } from '../../utils/nutrition'
 
@@ -34,9 +35,9 @@ export default function FoodDetailsModal({ food, onClose, onAddTrack, adding = f
     { label: 'Iron', value: `${round1(food.iron * multiplier)} mg` }
   ]
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -246,6 +247,7 @@ export default function FoodDetailsModal({ food, onClose, onAddTrack, adding = f
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
