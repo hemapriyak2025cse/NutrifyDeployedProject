@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useState } from 'react'
 import { fetchCurrentUser, loginUser, registerUser } from '../services/authService'
+import { invalidateCache } from '../utils/dataCache'
 import {
   clearStoredToken,
   decodeToken,
@@ -17,11 +18,12 @@ export function AuthProvider({ children }) {
     if (!initialToken || isTokenExpired(initialToken)) return null
     return decodeToken(initialToken)
   })
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [authMessage, setAuthMessage] = useState(null)
 
   const logout = useCallback((reason = null) => {
     clearStoredToken()
+    invalidateCache()
     setToken(null)
     setUser(null)
     if (reason) {
@@ -95,24 +97,23 @@ export function AuthProvider({ children }) {
     const decoded = decodeToken(jwtToken)
     setUser(decoded)
 
-    try {
-      const profile = await fetchCurrentUser()
-      const mergedUser = {
-        id: profile._id,
-        role: profile.role,
-        email: profile.email,
-        name: profile.name,
-        age: profile.age,
-        height: profile.height,
-        weight: profile.weight,
-        external_medicine: profile.external_medicine,
-        createdAt: profile.createdAt
-      }
-      setUser(mergedUser)
-      return mergedUser
-    } catch {
-      return decoded
-    }
+    fetchCurrentUser()
+      .then((profile) => {
+        setUser({
+          id: profile._id,
+          role: profile.role,
+          email: profile.email,
+          name: profile.name,
+          age: profile.age,
+          height: profile.height,
+          weight: profile.weight,
+          external_medicine: profile.external_medicine,
+          createdAt: profile.createdAt
+        })
+      })
+      .catch(() => {})
+
+    return decoded
   }
 
   const register = async (formData) => {

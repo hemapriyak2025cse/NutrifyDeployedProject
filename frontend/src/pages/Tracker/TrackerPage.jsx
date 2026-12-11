@@ -290,6 +290,8 @@ export default function TrackerPage() {
                     <img
                       src={food.image}
                       alt={food.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover hover:scale-105 transition"
                     />
                   </button>

@@ -195,6 +195,8 @@ export default function FoodsPage() {
                     <img
                       src={food.image}
                       alt={food.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#081a0f] via-transparent to-black/30" />

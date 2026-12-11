@@ -1,4 +1,5 @@
 import api from './api'
+import { invalidateCache } from '../utils/dataCache'
 
 export const getAdminStats = async () => {
   const { data } = await api.get('/admin/stats')
@@ -7,16 +8,19 @@ export const getAdminStats = async () => {
 
 export const addNewFood = async (foodPayload) => {
   const { data } = await api.post('/addNewDish', foodPayload)
+  invalidateCache('foods:')
   return data
 }
 
 export const updateFood = async (id, foodPayload) => {
   const { data } = await api.put(`/admin/foods/${id}`, foodPayload)
+  invalidateCache('foods:')
   return data
 }
 
 export const deleteFood = async (id) => {
   const { data } = await api.delete(`/admin/foods/${id}`)
+  invalidateCache('foods:')
   return data
 }
 
