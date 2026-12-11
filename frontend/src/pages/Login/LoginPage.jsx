@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, LogIn, ChevronRight, Leaf, AlertCircle } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import AuthHeroPanel from '../../components/layout/AuthHeroPanel'
+import MovingFoodsBackdrop from '../../components/layout/MovingFoodsBackdrop'
 
 export default function LoginPage() {
   const { login, isAuthenticated, isAdmin, authMessage, clearAuthMessage } = useAuth()
@@ -53,12 +54,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#050d08] flex items-center justify-center p-3 sm:p-6 relative overflow-hidden">
-      {/* Ambient emerald glow */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-green-600/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-3 sm:p-6 relative overflow-hidden">
+      <MovingFoodsBackdrop opacityClass="opacity-50" />
 
-      <div className="w-full max-w-5xl rounded-3xl overflow-hidden border border-emerald-500/20 shadow-[0_24px_80px_rgba(0,0,0,0.75)] grid grid-cols-1 lg:grid-cols-2 bg-[#07100b] relative z-10">
+      <div className="w-full max-w-5xl rounded-3xl overflow-hidden border border-emerald-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.75)] grid grid-cols-1 lg:grid-cols-2 bg-[#07100b]/95 backdrop-blur-xl relative z-10 animate-scale-in">
         {/* Left Hero Panel */}
         <AuthHeroPanel />
 
