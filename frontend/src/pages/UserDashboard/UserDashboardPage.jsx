@@ -157,7 +157,7 @@ export default function UserDashboardPage() {
   return (
     <div className="space-y-5 pb-8">
       {/* Welcome Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 animate-fade-up">
         <div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             {getGreetingByTime()}, <span className="text-[#4ade80]">{firstName}!</span>{' '}
@@ -212,7 +212,7 @@ export default function UserDashboardPage() {
       {/* ROW 1: Today's Calories + Center Hero Bowl + Nutrition Overview & Quote */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left: Today's Calories Card */}
-        <div className="lg:col-span-4 glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-4 glass-card glass-card-hover rounded-3xl p-6 flex flex-col justify-between gap-4 animate-fade-up stagger-1">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-7 h-7 rounded-full bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-300">
@@ -266,9 +266,11 @@ export default function UserDashboardPage() {
         </div>
 
         {/* Center: Floating Nature Bowl Showcase */}
-        <div className="lg:col-span-4 relative flex flex-col items-center justify-center py-4 px-2 min-h-[280px]">
-          <div className="absolute w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
-          <div className="relative group">
+        <div className="lg:col-span-4 relative flex flex-col items-center justify-center py-4 px-2 min-h-[280px] animate-fade-up stagger-2">
+          <div className="absolute w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none animate-pulse-glow" />
+          {/* Rotating dashed orbital ring */}
+          <div className="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full border border-dashed border-emerald-300/25 pointer-events-none animate-orbit-spin" />
+          <div className="relative group animate-float-slow">
             <div className="w-60 h-60 sm:w-68 sm:h-68 rounded-full p-2 bg-gradient-to-br from-emerald-300/35 via-white/10 to-green-500/20 shadow-[0_24px_60px_rgba(0,0,0,0.6),0_0_40px_rgba(74,222,128,0.22)]">
               <img
                 src={HERO_BOWL_IMG}
@@ -290,7 +292,7 @@ export default function UserDashboardPage() {
         {/* Right Stack: Nutrition Overview + Motivational Quote Card */}
         <div className="lg:col-span-4 flex flex-col gap-5">
           {/* Nutrition Overview */}
-          <div className="glass-card glass-card-hover rounded-3xl p-5 flex-1">
+          <div className="glass-card glass-card-hover rounded-3xl p-5 flex-1 animate-fade-up stagger-2">
             <div className="flex items-center justify-between gap-2 mb-4">
               <h2 className="text-base font-bold text-white">Nutrition Overview</h2>
               <div className="flex items-center rounded-full bg-white/10 p-0.5 text-[11px] font-semibold">
@@ -367,7 +369,7 @@ export default function UserDashboardPage() {
           </div>
 
           {/* Motivational Quote Card */}
-          <div className="glass-card glass-card-hover rounded-3xl p-5 flex items-center justify-between gap-4 overflow-hidden">
+          <div className="glass-card glass-card-hover rounded-3xl p-5 flex items-center justify-between gap-4 overflow-hidden animate-fade-up stagger-3">
             <div className="space-y-3">
               <p className="text-lg font-bold text-white leading-snug">
                 Small steps to <br />
@@ -394,7 +396,7 @@ export default function UserDashboardPage() {
       {/* ROW 2: Your Activity + Meal Logs + Hydration */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Your Activity */}
-        <div className="lg:col-span-4 glass-card glass-card-hover rounded-3xl p-5 flex flex-col justify-between gap-3">
+        <div className="lg:col-span-4 glass-card glass-card-hover rounded-3xl p-5 flex flex-col justify-between gap-3 animate-fade-up stagger-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-7 h-7 rounded-full bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-[#4ade80]">
@@ -438,7 +440,7 @@ export default function UserDashboardPage() {
         </div>
 
         {/* Meal Logs */}
-        <div className="lg:col-span-4 glass-card glass-card-hover rounded-3xl p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-4 glass-card glass-card-hover rounded-3xl p-5 flex flex-col justify-between gap-4 animate-fade-up stagger-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-7 h-7 rounded-full bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-[#4ade80]">
@@ -515,7 +517,7 @@ export default function UserDashboardPage() {
         </div>
 
         {/* Hydration Card */}
-        <div className="lg:col-span-4 glass-card glass-card-hover rounded-3xl p-5 flex items-center justify-between gap-4">
+        <div className="lg:col-span-4 glass-card glass-card-hover rounded-3xl p-5 flex items-center justify-between gap-4 animate-fade-up stagger-6">
           <div className="flex-1 space-y-3">
             <div className="flex items-center gap-2">
               <span className="w-7 h-7 rounded-full bg-sky-400/20 border border-sky-300/30 flex items-center justify-center text-sky-300">

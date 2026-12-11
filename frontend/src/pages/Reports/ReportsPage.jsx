@@ -60,7 +60,7 @@ export default function ReportsPage() {
       : null
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-6 pb-8 animate-fade-up">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">

@@ -37,9 +37,9 @@ export default function NatureBackdrop() {
         }}
       />
 
-      {/* Soft glowing emerald orbs */}
-      <div className="absolute -top-28 left-1/4 w-[32rem] h-[32rem] rounded-full bg-emerald-400/12 blur-3xl" />
-      <div className="absolute bottom-0 right-1/5 w-[28rem] h-[28rem] rounded-full bg-lime-400/10 blur-3xl" />
+      {/* Soft glowing drifting emerald orbs */}
+      <div className="absolute -top-28 left-1/4 w-[32rem] h-[32rem] rounded-full bg-emerald-400/14 blur-3xl animate-float-orb" />
+      <div className="absolute bottom-0 right-1/5 w-[28rem] h-[28rem] rounded-full bg-lime-400/12 blur-3xl animate-float-orb-reverse" />
     </div>
   )
 }

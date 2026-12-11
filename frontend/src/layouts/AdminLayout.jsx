@@ -98,7 +98,7 @@ export default function AdminLayout() {
                 onClick={() => setProfileOpen((v) => !v)}
                 className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full glass-nav hover:border-emerald-400/40 transition cursor-pointer"
               >
-                <span className="w-2 h-2 rounded-full bg-[#4ade80] shadow-[0_0_8px_#4ade80]" />
+                <span className="w-2 h-2 rounded-full bg-[#4ade80] shadow-[0_0_8px_#4ade80] animate-pulse-glow" />
                 <span className="text-xs font-semibold text-white max-w-[120px] truncate">
                   {user?.name || 'Admin'}
                 </span>
@@ -106,7 +106,7 @@ export default function AdminLayout() {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2.5 w-60 rounded-2xl glass-card p-2 shadow-2xl z-50">
+                <div className="absolute right-0 mt-2.5 w-60 rounded-2xl glass-card p-2 shadow-2xl z-50 animate-scale-in">
                   <div className="px-3 py-2 border-b border-white/10 mb-1">
                     <p className="text-xs font-bold text-white truncate">
                       {user?.name || 'Administrator'}

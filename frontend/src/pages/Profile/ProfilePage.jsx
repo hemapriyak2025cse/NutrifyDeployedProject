@@ -44,7 +44,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-6 pb-8 animate-fade-up">
       <div>
         <h1 className="text-3xl font-extrabold text-white tracking-tight">
           Your <span className="text-[#4ade80]">Profile</span>

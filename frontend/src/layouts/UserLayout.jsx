@@ -125,11 +125,11 @@ export default function UserLayout() {
                 className="relative w-10 h-10 rounded-full glass-nav flex items-center justify-center text-emerald-100/85 hover:text-white hover:border-emerald-400/40 transition cursor-pointer"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#4ade80] shadow-[0_0_8px_#4ade80]" />
+                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#4ade80] shadow-[0_0_8px_#4ade80] animate-pulse-glow" />
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2.5 w-72 rounded-2xl glass-card p-4 shadow-2xl z-50 space-y-3">
+                <div className="absolute right-0 mt-2.5 w-72 rounded-2xl glass-card p-4 shadow-2xl z-50 space-y-3 animate-scale-in">
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
                       Wellness Reminders
@@ -168,7 +168,7 @@ export default function UserLayout() {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2.5 w-60 rounded-2xl glass-card p-2 shadow-2xl z-50">
+                <div className="absolute right-0 mt-2.5 w-60 rounded-2xl glass-card p-2 shadow-2xl z-50 animate-scale-in">
                   <div className="px-3 py-2.5 border-b border-white/10 mb-1">
                     <p className="text-sm font-bold text-white truncate">
                       {user?.name || 'Nutrify Member'}

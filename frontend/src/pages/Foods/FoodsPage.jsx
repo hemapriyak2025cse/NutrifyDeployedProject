@@ -84,7 +84,7 @@ export default function FoodsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-6 pb-8 animate-fade-up">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
@@ -304,7 +304,7 @@ export default function FoodsPage() {
             <img
               src={PROMO_BOWL_IMG}
               alt="Healthy bowl"
-              className="w-40 h-40 mx-auto rounded-full object-cover border-2 border-emerald-400/35 shadow-[0_12px_30px_rgba(0,0,0,0.5)]"
+              className="w-40 h-40 mx-auto rounded-full object-cover border-2 border-emerald-400/35 shadow-[0_12px_30px_rgba(0,0,0,0.5)] animate-float-slow"
             />
 
             <Link

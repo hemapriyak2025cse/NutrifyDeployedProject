@@ -106,7 +106,7 @@ export default function GoalsPage() {
   const currentTabMeta = GOAL_TABS.find((t) => t.key === activeTab)
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-6 pb-8 animate-fade-up">
       <div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
           Your <span className="text-[#4ade80]">Goals</span>
@@ -154,8 +154,8 @@ export default function GoalsPage() {
 
         {/* Center: Glowing Trophy Milestone Badge */}
         <div className="lg:col-span-3 flex flex-col items-center justify-center py-6 text-center">
-          <div className="relative w-56 h-56 rounded-full glass-card flex flex-col items-center justify-center p-6 border-emerald-400/35 shadow-[0_0_50px_rgba(74,222,128,0.22)]">
-            <div className="w-16 h-16 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 mb-3 shadow-[0_0_24px_rgba(251,191,36,0.3)]">
+          <div className="relative w-56 h-56 rounded-full glass-card flex flex-col items-center justify-center p-6 border-emerald-400/35 shadow-[0_0_50px_rgba(74,222,128,0.22)] animate-float-slow">
+            <div className="w-16 h-16 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 mb-3 shadow-[0_0_24px_rgba(251,191,36,0.3)] animate-pulse-glow">
               <Trophy className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-extrabold text-white">

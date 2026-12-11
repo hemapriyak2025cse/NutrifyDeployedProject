@@ -18,6 +18,121 @@
   }
 }
 
+/* ── Motion Keyframes (inspired by Nutrify animated experience) ── */
+@keyframes floatOrb {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(48px, -36px, 0) scale(1.14);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes orbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-float-orb {
+  animation: floatOrb 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-float-orb-reverse {
+  animation: floatOrb 20s ease-in-out infinite alternate-reverse;
+  will-change: transform;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orbit-spin {
+  animation: orbitSpin 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.8s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  opacity: 0;
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 110ms; }
+.stagger-3 { animation-delay: 170ms; }
+.stagger-4 { animation-delay: 230ms; }
+.stagger-5 { animation-delay: 290ms; }
+.stagger-6 { animation-delay: 350ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-orb,
+  .animate-float-orb-reverse,
+  .animate-float-slow,
+  .animate-orbit-spin,
+  .animate-pulse-glow,
+  .animate-fade-up,
+  .animate-scale-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Frosted dark-emerald glassmorphism surfaces */
 .glass-card {
   background: linear-gradient(145deg, rgba(16, 42, 26, 0.62) 0%, rgba(9, 24, 15, 0.72) 100%);
@@ -28,13 +143,15 @@
 }
 
 .glass-card-hover {
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
 }
 
 .glass-card-hover:hover {
-  transform: translateY(-2px);
-  border-color: rgba(74, 222, 128, 0.35);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 24px rgba(34, 197, 94, 0.12);
+  transform: translateY(-4px);
+  border-color: rgba(74, 222, 128, 0.4);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45), 0 0 28px rgba(34, 197, 94, 0.16);
 }
 
 .glass-nav {
@@ -50,6 +167,11 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(167, 243, 208, 0.12);
+  transition: border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.glass-subcard:hover {
+  border-color: rgba(74, 222, 128, 0.28);
 }
 
 /* Custom subtle emerald scrollbar */
