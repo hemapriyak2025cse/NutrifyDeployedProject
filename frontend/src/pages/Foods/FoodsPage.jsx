@@ -9,13 +9,15 @@ import {
   CheckCircle2,
   AlertCircle,
   Eye,
-  ArrowRight
+  ArrowRight,
+  Scale
 } from 'lucide-react'
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack } from '../../services/trackService'
 import { getTodayIso, round1 } from '../../utils/nutrition'
 import { saveTrackQuantity } from '../../utils/userGoals'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
+import FoodCompareModal from '../../components/common/FoodCompareModal'
 
 const PROMO_BOWL_IMG =
   'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80'
@@ -29,6 +31,8 @@ export default function FoodsPage() {
   const [loading, setLoading] = useState(true)
   const [addingId, setAddingId] = useState(null)
   const [selectedFood, setSelectedFood] = useState(null)
+  const [compareList, setCompareList] = useState([])
+  const [showCompareModal, setShowCompareModal] = useState(false)
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
 
@@ -67,6 +71,15 @@ export default function FoodsPage() {
   const handleSearch = (e) => {
     e.preventDefault()
     fetchFoods(query)
+  }
+
+  const handleToggleCompare = (food) => {
+    setCompareList((prev) => {
+      const exists = prev.some((item) => item._id === food._id)
+      if (exists) return prev.filter((item) => item._id !== food._id)
+      if (prev.length >= 2) return [prev[1], food]
+      return [...prev, food]
+    })
   }
 
   const handleAddFood = async (food, multiplier = 1) => {
@@ -240,17 +253,30 @@ export default function FoodsPage() {
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] text-emerald-100/80 pt-2 border-t border-white/10">
-                      <span>P: {food.protein}g</span>
-                      <span>C: {food.carbs}g</span>
-                      <span>F: {food.fats}g</span>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedFood(food)}
-                        className="text-[#4ade80] font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
-                      >
-                        <Eye className="w-3 h-3" />
-                        <span>Details</span>
-                      </button>
+                      <span>P: {food.protein}g • C: {food.carbs}g • F: {food.fats}g</span>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleCompare(food)}
+                          className={`font-semibold inline-flex items-center gap-1 cursor-pointer transition ${
+                            compareList.some((c) => c._id === food._id)
+                              ? 'text-amber-300'
+                              : 'text-emerald-200/75 hover:text-white'
+                          }`}
+                          title="Compare with another food"
+                        >
+                          <Scale className="w-3 h-3" />
+                          <span>Compare</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedFood(food)}
+                          className="text-[#4ade80] font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>Details</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -331,6 +357,38 @@ export default function FoodsPage() {
         onAddTrack={handleAddFood}
         adding={Boolean(addingId)}
       />
+
+      <FoodCompareModal
+        foods={showCompareModal ? compareList : []}
+        onClose={() => setShowCompareModal(false)}
+      />
+
+      {compareList.length > 0 && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 glass-nav rounded-full px-5 py-2.5 flex items-center gap-4 shadow-2xl border border-emerald-400/35">
+          <span className="text-xs font-semibold text-white">
+            Compare ({compareList.length}/2):{' '}
+            <span className="text-[#4ade80]">
+              {compareList.map((f) => f.name).join(' vs ')}
+            </span>
+          </span>
+          {compareList.length === 2 && (
+            <button
+              type="button"
+              onClick={() => setShowCompareModal(true)}
+              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs font-bold cursor-pointer"
+            >
+              Compare Now
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setCompareList([])}
+            className="text-xs text-rose-300 hover:text-rose-200 cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      )}
     </div>
   )
 }

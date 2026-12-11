@@ -12,12 +12,14 @@ import {
   AlertCircle,
   TrendingUp,
   ChevronRight,
-  Search
+  Search,
+  Award
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { getAllFoods } from '../../services/foodService'
 import { addFoodToTrack, getMyTrackByDate, getMyTrackHistory } from '../../services/trackService'
 import { getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
+import { calculateNutritionScore } from '../../utils/nutritionInsights'
 import {
   buildDailyTrendFromHistory,
   getDailyActivity,
@@ -159,6 +161,10 @@ export default function UserDashboardPage() {
 
   const firstName =
     user?.name?.trim()?.split(' ')[0] || user?.email?.split('@')[0] || 'Friend'
+  const nutritionScore = useMemo(
+    () => calculateNutritionScore(todayTotals, goals, waterMl),
+    [todayTotals, goals, waterMl]
+  )
 
   return (
     <div className="space-y-5 pb-8">
@@ -174,7 +180,12 @@ export default function UserDashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full glass-nav border border-emerald-400/30 text-xs">
+            <Award className="w-4 h-4 text-[#4ade80]" />
+            <span className="text-emerald-100/80">Nutrition Score:</span>
+            <strong className="text-[#4ade80]">{nutritionScore.score}/100</strong>
+          </div>
           <Link
             to="/foods"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-nav text-xs font-semibold text-emerald-50 hover:border-emerald-400/40 transition"

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Scale, Target, Sparkles, AlertCircle } from 'lucide-react'
+import { Scale, Target, Sparkles, AlertCircle, Download, Activity } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { getMyTrackHistory } from '../../services/trackService'
-import { sumNutrition } from '../../utils/nutrition'
+import { round1, sumNutrition } from '../../utils/nutrition'
 import { buildDailyTrendFromHistory, getUserGoals } from '../../utils/userGoals'
+import { MICRONUTRIENT_TARGETS, exportTracksToCsv } from '../../utils/nutritionInsights'
 import {
   MacroBreakdownChart,
   WeeklyActivityAreaChart
@@ -71,25 +72,37 @@ export default function ReportsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 glass-nav rounded-full p-1 self-start sm:self-auto">
-          {[
-            { label: '7D', days: 7 },
-            { label: '14D', days: 14 },
-            { label: '30D', days: 30 }
-          ].map((opt) => (
-            <button
-              key={opt.days}
-              type="button"
-              onClick={() => setDaysRange(opt.days)}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                daysRange === opt.days
-                  ? 'bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310]'
-                  : 'text-emerald-100/75 hover:text-white'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <div className="flex items-center gap-1.5 glass-nav rounded-full p-1">
+            {[
+              { label: '7D', days: 7 },
+              { label: '14D', days: 14 },
+              { label: '30D', days: 30 }
+            ].map((opt) => (
+              <button
+                key={opt.days}
+                type="button"
+                onClick={() => setDaysRange(opt.days)}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                  daysRange === opt.days
+                    ? 'bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310]'
+                    : 'text-emerald-100/75 hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            disabled={filteredHistory.length === 0}
+            onClick={() => exportTracksToCsv(filteredHistory, `nutrify-${daysRange}d-report.csv`)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-nav text-xs font-bold text-[#4ade80] hover:border-emerald-400/45 disabled:opacity-40 transition cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
         </div>
       </div>
 
@@ -185,6 +198,55 @@ export default function ReportsPage() {
             Healthy outside, <br />
             Happy inside. <span aria-hidden="true">❤️</span>
           </p>
+        </div>
+      </div>
+
+      {/* Micronutrient & Daily Value (RDA) Breakdown */}
+      <div className="glass-card rounded-3xl p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Activity className="w-5 h-5 text-[#4ade80]" />
+            <div>
+              <h2 className="text-lg font-bold text-white">
+                Micronutrients &amp; Daily Reference Intake ({daysRange}-Day Avg)
+              </h2>
+              <p className="text-xs text-emerald-100/65">
+                Calculated from your real tracked foods across {daysRange} days
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {MICRONUTRIENT_TARGETS.map((m) => {
+            const activeDays = Math.max(1, trendData.filter((d) => d.calories > 0).length)
+            const avgValue = round1(periodTotals[m.key] / activeDays)
+            const pct = Math.min(100, Math.round((avgValue / m.target) * 100))
+            const isWarning = m.mode === 'max' && avgValue > m.target
+            return (
+              <div key={m.key} className="glass-subcard rounded-2xl p-4 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-white">{m.label}</span>
+                  <span className={isWarning ? 'font-bold text-rose-300' : 'font-bold text-[#4ade80]'}>
+                    {pct}%
+                  </span>
+                </div>
+                <p className="text-sm font-bold text-emerald-100/90">
+                  {avgValue} / {m.target} {m.unit}
+                </p>
+                <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      isWarning
+                        ? 'bg-gradient-to-r from-amber-400 to-rose-500'
+                        : 'bg-gradient-to-r from-[#4ade80] to-[#22c55e]'
+                    }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
     </div>

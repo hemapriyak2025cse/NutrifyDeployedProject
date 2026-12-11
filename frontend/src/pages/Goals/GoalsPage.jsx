@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Flame, Drumstick, Droplets, Footprints, Trophy, CheckCircle2 } from 'lucide-react'
+import { Flame, Drumstick, Droplets, Footprints, Trophy, CheckCircle2, Calculator } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { getMyTrackByDate } from '../../services/trackService'
 import { getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
@@ -9,6 +9,11 @@ import {
   getUserGoals,
   saveUserGoals
 } from '../../utils/userGoals'
+import {
+  ACTIVITY_LEVELS,
+  FITNESS_GOALS,
+  calculateSmartTargets
+} from '../../utils/nutritionInsights'
 
 const GOAL_TABS = [
   { key: 'calorieGoal', label: 'Calories', unit: 'kcal per day', min: 800, max: 6000 },
@@ -26,6 +31,13 @@ export default function GoalsPage() {
   const [activeTab, setActiveTab] = useState('calorieGoal')
   const [inputValue, setInputValue] = useState(String(goals.calorieGoal))
   const [savedMsg, setSavedMsg] = useState('')
+  const [calcInput, setCalcInput] = useState({
+    weightKg: user?.weight || 65,
+    heightCm: user?.height || 170,
+    age: user?.age || 25,
+    activityId: 'moderate',
+    goalId: 'maintain'
+  })
 
   const waterMl = getDailyHydrationMl(user?.id, todayIso)
   const activity = getDailyActivity(user?.id, todayIso)
@@ -104,6 +116,22 @@ export default function GoalsPage() {
   )
 
   const currentTabMeta = GOAL_TABS.find((t) => t.key === activeTab)
+  const smartTargets = calculateSmartTargets(calcInput)
+
+  const handleApplySmartTargets = () => {
+    const updated = saveUserGoals(user?.id, {
+      calorieGoal: smartTargets.calorieGoal,
+      proteinGoal: smartTargets.proteinGoal,
+      carbsGoal: smartTargets.carbsGoal,
+      fatsGoal: smartTargets.fatsGoal
+    })
+    setGoals(updated)
+    if (activeTab === 'calorieGoal') setInputValue(String(smartTargets.calorieGoal))
+    if (activeTab === 'proteinGoal') setInputValue(String(smartTargets.proteinGoal))
+    setSavedMsg(
+      `Applied smart targets: ${smartTargets.calorieGoal} kcal • ${smartTargets.proteinGoal}g P • ${smartTargets.carbsGoal}g C • ${smartTargets.fatsGoal}g F`
+    )
+  }
 
   return (
     <div className="space-y-6 pb-8 animate-fade-up">
@@ -217,6 +245,122 @@ export default function GoalsPage() {
               Update Goal
             </button>
           </form>
+        </div>
+      </div>
+
+      {/* Smart BMR / TDEE & Macro Calculator */}
+      <div className="glass-card rounded-3xl p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div className="flex items-center gap-2.5">
+            <Calculator className="w-5 h-5 text-[#4ade80]" />
+            <div>
+              <h2 className="text-lg font-bold text-white">
+                Smart BMR &amp; TDEE Nutrition Calculator
+              </h2>
+              <p className="text-xs text-emerald-100/70">
+                Mifflin-St Jeor metabolic calculation tailored to your body metrics &amp; activity
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleApplySmartTargets}
+            className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs font-bold shadow-[0_0_20px_rgba(74,222,128,0.35)] hover:brightness-110 transition cursor-pointer self-start sm:self-auto"
+          >
+            Apply Recommended Goals
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div>
+            <label className="block text-[11px] text-emerald-100/70 mb-1">Age (yrs)</label>
+            <input
+              type="number"
+              min="12"
+              max="110"
+              value={calcInput.age}
+              onChange={(e) => setCalcInput((p) => ({ ...p, age: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white focus:outline-none focus:border-[#4ade80]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-emerald-100/70 mb-1">Height (cm)</label>
+            <input
+              type="number"
+              min="100"
+              max="250"
+              value={calcInput.heightCm}
+              onChange={(e) => setCalcInput((p) => ({ ...p, heightCm: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white focus:outline-none focus:border-[#4ade80]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-emerald-100/70 mb-1">Weight (kg)</label>
+            <input
+              type="number"
+              min="30"
+              max="300"
+              value={calcInput.weightKg}
+              onChange={(e) => setCalcInput((p) => ({ ...p, weightKg: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white focus:outline-none focus:border-[#4ade80]"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-emerald-100/70 mb-1">Activity</label>
+            <select
+              value={calcInput.activityId}
+              onChange={(e) => setCalcInput((p) => ({ ...p, activityId: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-[#0b1f14] border border-white/15 text-xs text-white focus:outline-none focus:border-[#4ade80]"
+            >
+              {ACTIVITY_LEVELS.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] text-emerald-100/70 mb-1">Goal</label>
+            <select
+              value={calcInput.goalId}
+              onChange={(e) => setCalcInput((p) => ({ ...p, goalId: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-[#0b1f14] border border-white/15 text-xs text-white focus:outline-none focus:border-[#4ade80]"
+            >
+              {FITNESS_GOALS.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="glass-subcard rounded-2xl p-3.5 text-center">
+            <p className="text-[11px] text-emerald-100/65">BMR</p>
+            <p className="text-lg font-extrabold text-white mt-0.5">{smartTargets.bmr} kcal</p>
+          </div>
+          <div className="glass-subcard rounded-2xl p-3.5 text-center">
+            <p className="text-[11px] text-emerald-100/65">Maintenance (TDEE)</p>
+            <p className="text-lg font-extrabold text-white mt-0.5">{smartTargets.tdee} kcal</p>
+          </div>
+          <div className="glass-subcard rounded-2xl p-3.5 text-center border border-emerald-400/30">
+            <p className="text-[11px] text-[#4ade80]">Target Calories</p>
+            <p className="text-lg font-extrabold text-[#4ade80] mt-0.5">
+              {smartTargets.calorieGoal} kcal
+            </p>
+          </div>
+          <div className="glass-subcard rounded-2xl p-3.5 text-center">
+            <p className="text-[11px] text-emerald-100/65">Protein / Carbs</p>
+            <p className="text-sm font-bold text-white mt-1">
+              {smartTargets.proteinGoal}g / {smartTargets.carbsGoal}g
+            </p>
+          </div>
+          <div className="glass-subcard rounded-2xl p-3.5 text-center">
+            <p className="text-[11px] text-emerald-100/65">Healthy Fats</p>
+            <p className="text-sm font-bold text-white mt-1">{smartTargets.fatsGoal}g / day</p>
+          </div>
         </div>
       </div>
     </div>
