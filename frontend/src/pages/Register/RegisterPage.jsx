@@ -15,6 +15,10 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import AuthHeroPanel from '../../components/layout/AuthHeroPanel'
+import {
+  USER_PURPOSES,
+  saveUserPurpose
+} from '../../utils/nutritionInsights'
 
 export default function RegisterPage() {
   const { register, isAuthenticated, isAdmin } = useAuth()
@@ -27,7 +31,8 @@ export default function RegisterPage() {
     age: '',
     height: '',
     weight: '',
-    external_medicine: ''
+    external_medicine: '',
+    purpose: 'balanced'
   })
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -74,6 +79,7 @@ export default function RegisterPage() {
         weight: form.weight ? Number(form.weight) : undefined,
         external_medicine: form.external_medicine || undefined
       })
+      saveUserPurpose({ email: form.email.trim() }, form.purpose)
       setSuccess('Account created successfully! Redirecting to login...')
       setTimeout(() => {
         navigate('/login', { replace: true })
@@ -248,6 +254,29 @@ export default function RegisterPage() {
                     <option value="No">No</option>
                     <option value="Yes">Yes</option>
                   </select>
+                </div>
+
+                <div className="mt-3">
+                  <label className="block text-[11px] text-emerald-100/70 mb-1.5">
+                    Why are you joining Nutrify? (For personalized food suggestions)
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {USER_PURPOSES.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setForm((prev) => ({ ...prev, purpose: p.id }))}
+                        className={`px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                          form.purpose === p.id
+                            ? 'bg-emerald-500/20 border-emerald-400 text-white'
+                            : 'bg-[#0b1710] border-emerald-500/25 text-emerald-100/70 hover:border-emerald-400/50'
+                        }`}
+                      >
+                        <p className="text-xs font-bold">{p.shortLabel}</p>
+                        <p className="text-[10px] text-emerald-200/60 truncate">{p.description}</p>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 

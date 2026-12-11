@@ -14,6 +14,96 @@ export const FITNESS_GOALS = [
   { id: 'gain', label: 'Lean Muscle (+300 kcal)', offset: 300 }
 ]
 
+export const USER_PURPOSES = [
+  {
+    id: 'weight_loss',
+    label: 'Weight Loss',
+    shortLabel: 'Weight Loss',
+    description: 'Low-calorie, high-fiber & filling foods',
+    goalId: 'cut'
+  },
+  {
+    id: 'muscle_gain',
+    label: 'Muscle Gain',
+    shortLabel: 'Muscle Gain',
+    description: 'High-protein & energy-rich foods',
+    goalId: 'gain'
+  },
+  {
+    id: 'balanced',
+    label: 'Balanced Diet',
+    shortLabel: 'Balanced Diet',
+    description: 'Well-rounded macros & micronutrients',
+    goalId: 'maintain'
+  },
+  {
+    id: 'heart_sugar',
+    label: 'Heart & Sugar Care',
+    shortLabel: 'Heart & Sugar',
+    description: 'Low sugar, low sodium & high fiber',
+    goalId: 'maintain'
+  }
+]
+
+export const getUserPurpose = (user) => {
+  const emailKey = user?.email ? `nutrify_purpose_email_${String(user.email).toLowerCase()}` : null
+  const idKey = user?.id ? `nutrify_purpose_id_${user.id}` : null
+  try {
+    const val =
+      (idKey && localStorage.getItem(idKey)) ||
+      (emailKey && localStorage.getItem(emailKey)) ||
+      'balanced'
+    return USER_PURPOSES.some((p) => p.id === val) ? val : 'balanced'
+  } catch {
+    return 'balanced'
+  }
+}
+
+export const saveUserPurpose = ({ id, email }, purposeId) => {
+  if (!USER_PURPOSES.some((p) => p.id === purposeId)) return 'balanced'
+  if (id) localStorage.setItem(`nutrify_purpose_id_${id}`, purposeId)
+  if (email) localStorage.setItem(`nutrify_purpose_email_${String(email).toLowerCase()}`, purposeId)
+  return purposeId
+}
+
+export const getPersonalizedFoodSuggestions = (foods = [], purposeId = 'balanced', limit = 6) => {
+  if (!Array.isArray(foods) || foods.length === 0) return []
+
+  const scored = foods.map((food) => {
+    const cal = Number(food.calories) || 1
+    const protein = Number(food.protein) || 0
+    const fiber = Number(food.fiber) || 0
+    const sugar = Number(food.sugar) || 0
+    const sodium = Number(food.sodium) || 0
+    const potassium = Number(food.potassium) || 0
+    const vitC = Number(food.vitaminC) || 0
+    const iron = Number(food.iron) || 0
+
+    let score = 0
+    let reason = 'Nutrient Dense'
+
+    if (purposeId === 'weight_loss') {
+      // High satiety (protein + fiber) per calorie, lower calories preferred
+      score = ((protein * 3 + fiber * 4) / Math.max(40, cal)) * 100 - (cal > 380 ? 25 : 0)
+      reason = fiber >= 3 ? `Filling • ${fiber}g fiber` : `${cal} kcal • Light`
+    } else if (purposeId === 'muscle_gain') {
+      score = protein * 4 + (cal >= 150 ? 15 : 0) - sugar * 0.4
+      reason = `${protein}g Protein • ${cal} kcal`
+    } else if (purposeId === 'heart_sugar') {
+      score = fiber * 4 + potassium * 0.02 - sugar * 2.5 - sodium * 0.05
+      reason = sugar <= 5 ? `Low Sugar (${sugar}g)` : `High Potassium`
+    } else {
+      // Balanced diet: protein + fiber + micronutrients
+      score = protein * 2 + fiber * 3 + vitC * 0.2 + iron * 2 - (sugar > 20 ? 10 : 0)
+      reason = `${protein}g P • ${fiber}g Fiber`
+    }
+
+    return { ...food, _matchScore: score, _reason: reason }
+  })
+
+  return scored.sort((a, b) => b._matchScore - a._matchScore).slice(0, limit)
+}
+
 export const calculateSmartTargets = ({
   weightKg = 65,
   heightCm = 170,

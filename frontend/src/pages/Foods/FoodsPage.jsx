@@ -11,8 +11,10 @@ import {
   AlertCircle,
   Eye,
   ArrowRight,
-  Scale
+  Scale,
+  Sparkles
 } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack } from '../../services/trackService'
 import { getTodayIso, round1 } from '../../utils/nutrition'
@@ -22,6 +24,11 @@ import {
   saveTrackMealSlot,
   saveTrackQuantity
 } from '../../utils/userGoals'
+import {
+  USER_PURPOSES,
+  getPersonalizedFoodSuggestions,
+  getUserPurpose
+} from '../../utils/nutritionInsights'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
 import FoodCompareModal from '../../components/common/FoodCompareModal'
 
@@ -29,10 +36,14 @@ const PROMO_BOWL_IMG =
   'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80'
 
 export default function FoodsPage() {
+  const { user } = useAuth()
   const [foods, setFoods] = useState([])
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [typeFilter, setTypeFilter] = useState('All')
+  const [onlyRecommended, setOnlyRecommended] = useState(false)
+  const purposeId = getUserPurpose(user)
+  const activePurpose = USER_PURPOSES.find((p) => p.id === purposeId) || USER_PURPOSES[2]
   const [searchParams] = useSearchParams()
   const mealParam = searchParams.get('meal')
   const [trackDate, setTrackDate] = useState(getTodayIso())
@@ -78,12 +89,15 @@ export default function FoodsPage() {
   }, [foods])
 
   const filteredFoods = useMemo(() => {
-    return foods.filter((food) => {
+    const base = onlyRecommended
+      ? getPersonalizedFoodSuggestions(foods, purposeId, 18)
+      : foods
+    return base.filter((food) => {
       const matchesCategory = categoryFilter === 'All' || food.category === categoryFilter
       const matchesType = typeFilter === 'All' || food.foodType === typeFilter
       return matchesCategory && matchesType
     })
-  }, [foods, categoryFilter, typeFilter])
+  }, [foods, categoryFilter, typeFilter, onlyRecommended, purposeId])
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -186,21 +200,36 @@ export default function FoodsPage() {
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 glass-nav rounded-full p-1">
-          {['All', 'Vegetarian', 'Non-Vegetarian'].map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setTypeFilter(type)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-                typeFilter === type
-                  ? 'bg-[#4ade80] text-[#052310]'
-                  : 'text-emerald-100/75 hover:text-white'
-              }`}
-            >
-              {type === 'Non-Vegetarian' ? 'Non-Veg' : type}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setOnlyRecommended((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+              onlyRecommended
+                ? 'bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] shadow-[0_0_16px_rgba(74,222,128,0.35)]'
+                : 'glass-nav text-emerald-200 hover:text-white'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>For {activePurpose.shortLabel}</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 glass-nav rounded-full p-1">
+            {['All', 'Vegetarian', 'Non-Vegetarian'].map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setTypeFilter(type)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  typeFilter === type
+                    ? 'bg-[#4ade80] text-[#052310]'
+                    : 'text-emerald-100/75 hover:text-white'
+                }`}
+              >
+                {type === 'Non-Vegetarian' ? 'Non-Veg' : type}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

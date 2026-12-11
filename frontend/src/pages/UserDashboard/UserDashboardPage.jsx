@@ -13,13 +13,20 @@ import {
   TrendingUp,
   ChevronRight,
   Search,
-  Award
+  Award,
+  Sparkles
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { getAllFoods } from '../../services/foodService'
 import { addFoodToTrack, getMyTrackByDate, getMyTrackHistory } from '../../services/trackService'
 import { getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
-import { calculateNutritionScore } from '../../utils/nutritionInsights'
+import {
+  USER_PURPOSES,
+  calculateNutritionScore,
+  getPersonalizedFoodSuggestions,
+  getUserPurpose,
+  saveUserPurpose
+} from '../../utils/nutritionInsights'
 import {
   MEAL_SLOTS,
   buildDailyTrendFromHistory,
@@ -66,12 +73,14 @@ export default function UserDashboardPage() {
   const [goals, setGoals] = useState(() => getUserGoals(user?.id))
   const [waterMl, setWaterMl] = useState(() => getDailyHydrationMl(user?.id, todayIso))
   const [activity, setActivity] = useState(() => getDailyActivity(user?.id, todayIso))
+  const [purposeId, setPurposeId] = useState(() => getUserPurpose(user))
 
   useEffect(() => {
     setGoals(getUserGoals(user?.id))
     setWaterMl(getDailyHydrationMl(user?.id, todayIso))
     setActivity(getDailyActivity(user?.id, todayIso))
-  }, [user?.id, todayIso])
+    setPurposeId(getUserPurpose(user))
+  }, [user?.id, user?.email, todayIso])
 
   const loadDashboard = useCallback(async () => {
     if (!user?.id) return
@@ -173,6 +182,16 @@ export default function UserDashboardPage() {
     () => calculateNutritionScore(todayTotals, goals, waterMl),
     [todayTotals, goals, waterMl]
   )
+  const activePurpose = USER_PURPOSES.find((p) => p.id === purposeId) || USER_PURPOSES[2]
+  const suggestedFoods = useMemo(
+    () => getPersonalizedFoodSuggestions(catalogFoods, purposeId, 6),
+    [catalogFoods, purposeId]
+  )
+
+  const handleSwitchPurpose = (nextId) => {
+    setPurposeId(nextId)
+    saveUserPurpose(user || {}, nextId)
+  }
 
   return (
     <div className="space-y-5 pb-8">
@@ -599,7 +618,7 @@ export default function UserDashboardPage() {
             </div>
           </div>
 
-          <div className="w-28 h-40 rounded-2xl overflow-hidden border border-white/15 shrink-0 relative">
+            <div className="w-28 h-40 rounded-2xl overflow-hidden border border-white/15 shrink-0 relative">
             <img
               src={WATER_GLASS_IMG}
               alt="Fresh glass of water"
@@ -609,6 +628,85 @@ export default function UserDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* ROW 3: Personalized Food Intake Suggestions Based on User Purpose */}
+      {suggestedFoods.length > 0 && (
+        <section className="glass-card rounded-3xl p-6 space-y-4 animate-fade-up stagger-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-full bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-[#4ade80]">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-white">
+                  Recommended Food Intake for{' '}
+                  <span className="text-[#4ade80]">{activePurpose.label}</span>
+                </h2>
+                <p className="text-xs text-emerald-100/70">{activePurpose.description}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 glass-subcard rounded-full p-1">
+              {USER_PURPOSES.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handleSwitchPurpose(p.id)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                    purposeId === p.id
+                      ? 'bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310]'
+                      : 'text-emerald-100/75 hover:text-white'
+                  }`}
+                >
+                  {p.shortLabel}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {suggestedFoods.map((food) => (
+              <div
+                key={food._id}
+                className="glass-subcard rounded-2xl p-3 flex items-center justify-between gap-3 hover:border-emerald-400/35 transition"
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelectedFood(food)}
+                  className="flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
+                >
+                  <img
+                    src={food.image}
+                    alt={food.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-12 h-12 rounded-xl object-cover shrink-0 border border-white/10"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white truncate">{food.name}</p>
+                    <p className="text-[11px] text-[#4ade80] font-semibold truncate">
+                      {food._reason}
+                    </p>
+                    <p className="text-[10px] text-emerald-100/60">
+                      {food.calories} kcal • {food.servingSize} {food.servingUnit}
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={addingId === food._id}
+                  onClick={() => handleQuickAddFood(food, 1)}
+                  className="w-8 h-8 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] flex items-center justify-center shrink-0 hover:scale-110 transition cursor-pointer disabled:opacity-50"
+                  title={`Log ${food.name}`}
+                >
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <FoodDetailsModal
         food={selectedFood}
