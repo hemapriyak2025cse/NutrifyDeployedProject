@@ -107,7 +107,7 @@ export default function FoodManagementPage({ mode = 'overview' }) {
       </div>
 
       {/* Filters */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 p-4 flex flex-col md:flex-row gap-3">
+      <div className="glass-card rounded-3xl p-4 flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-emerald-300/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -157,7 +157,7 @@ export default function FoodManagementPage({ mode = 'overview' }) {
       )}
 
       {/* Professional Data Table */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 overflow-hidden">
+      <div className="glass-card rounded-3xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

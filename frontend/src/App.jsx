@@ -10,6 +10,9 @@ import RegisterPage from './pages/Register/RegisterPage'
 import UserDashboardPage from './pages/UserDashboard/UserDashboardPage'
 import FoodsPage from './pages/Foods/FoodsPage'
 import TrackerPage from './pages/Tracker/TrackerPage'
+import GoalsPage from './pages/Goals/GoalsPage'
+import ReportsPage from './pages/Reports/ReportsPage'
+import ProfilePage from './pages/Profile/ProfilePage'
 import AdminDashboardPage from './pages/Admin/AdminDashboard/AdminDashboardPage'
 import FoodManagementPage from './pages/Admin/FoodManagement/FoodManagementPage'
 import AddFoodPage from './pages/Admin/AddFood/AddFoodPage'
@@ -40,6 +43,10 @@ export default function App() {
               <Route path="/dashboard" element={<UserDashboardPage />} />
               <Route path="/foods" element={<FoodsPage />} />
               <Route path="/tracker" element={<TrackerPage />} />
+              <Route path="/goals" element={<GoalsPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/analytics" element={<ReportsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>
 

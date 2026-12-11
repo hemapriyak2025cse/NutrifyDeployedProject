@@ -23,7 +23,7 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Profile Card */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/20 p-6 space-y-4">
+      <div className="glass-card rounded-3xl p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
             <UserCheck className="w-6 h-6" />
@@ -53,7 +53,7 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Security Enforcement Summary */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/20 p-6 space-y-4">
+      <div className="glass-card rounded-3xl p-6 space-y-4">
         <h2 className="text-base font-bold text-white">Active Security Guarantees</h2>
         <div className="space-y-3 text-sm">
           <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#06110b] border border-emerald-500/15">

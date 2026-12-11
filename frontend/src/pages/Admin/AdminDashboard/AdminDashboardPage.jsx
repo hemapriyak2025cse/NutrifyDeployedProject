@@ -111,7 +111,7 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* Recent Admin Activities */}
-      <section className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 overflow-hidden">
+      <section className="glass-card rounded-3xl overflow-hidden">
         <div className="px-6 py-4 border-b border-emerald-500/15 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-white">Recent Admin Activities</h2>

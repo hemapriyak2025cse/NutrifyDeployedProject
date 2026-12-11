@@ -94,7 +94,7 @@ export default function ActivityLogsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="glass-card rounded-3xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {['ALL', 'ADD', 'UPDATE', 'DELETE'].map((act) => (
             <button
@@ -151,7 +151,7 @@ export default function ActivityLogsPage() {
             return (
               <div
                 key={log._id}
-                className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 p-5 shadow-md space-y-4"
+                className="glass-card rounded-3xl p-5 space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">

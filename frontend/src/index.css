@@ -8,13 +8,48 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #06100a;
+    background-color: #06130b;
     color: #f4fbf6;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
+}
+
+/* Frosted dark-emerald glassmorphism surfaces */
+.glass-card {
+  background: linear-gradient(145deg, rgba(16, 42, 26, 0.62) 0%, rgba(9, 24, 15, 0.72) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(167, 243, 208, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-card-hover {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(74, 222, 128, 0.35);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 24px rgba(34, 197, 94, 0.12);
+}
+
+.glass-nav {
+  background: rgba(11, 30, 18, 0.62);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(167, 243, 208, 0.18);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+}
+
+.glass-subcard {
+  background: rgba(7, 20, 12, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(167, 243, 208, 0.12);
 }
 
 /* Custom subtle emerald scrollbar */
@@ -28,7 +63,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #173c26;
+  background: #1b4b2e;
   border-radius: 9999px;
 }
 
@@ -36,7 +71,6 @@
   background: #22c55e;
 }
 
-/* Date picker dark scheme */
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.85) sepia(0.2) saturate(3) hue-rotate(95deg);
   cursor: pointer;

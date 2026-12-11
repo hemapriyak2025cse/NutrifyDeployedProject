@@ -1,41 +1,49 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   CalendarDays,
-  Flame,
-  Drumstick,
-  Wheat,
-  Droplets,
-  Trash2,
+  Search,
   Plus,
+  Trash2,
+  Flame,
+  Footprints,
+  ShoppingBasket,
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import { deleteTrackEntry, getMyTrackByDate } from '../../services/trackService'
-import {
-  formatDateTime,
-  formatDisplayDate,
-  getTodayIso,
-  round1,
-  sumNutrition
-} from '../../utils/nutrition'
-import StatCard from '../../components/common/StatCard'
+import { getAllFoods, searchFoodsByName } from '../../services/foodService'
+import { addFoodToTrack, deleteTrackEntry, getMyTrackByDate } from '../../services/trackService'
+import { formatDateTime, formatDisplayDate, getTodayIso, round1, sumNutrition } from '../../utils/nutrition'
+import { getDailyActivity, getUserGoals, saveDailyActivity } from '../../utils/userGoals'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
 
 export default function TrackerPage() {
   const { user } = useAuth()
   const [selectedDate, setSelectedDate] = useState(getTodayIso())
   const [tracks, setTracks] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [foods, setFoods] = useState([])
+  const [query, setQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [loadingTracks, setLoadingTracks] = useState(true)
+  const [loadingFoods, setLoadingFoods] = useState(true)
+  const [addingId, setAddingId] = useState(null)
   const [removingId, setRemovingId] = useState(null)
   const [selectedFood, setSelectedFood] = useState(null)
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
 
+  const goals = getUserGoals(user?.id)
+  const [activity, setActivity] = useState(() => getDailyActivity(user?.id, selectedDate))
+
+  useEffect(() => {
+    setActivity(getDailyActivity(user?.id, selectedDate))
+  }, [user?.id, selectedDate])
+
   const loadTracks = useCallback(async () => {
     if (!user?.id || !selectedDate) return
-    setLoading(true)
+    setLoadingTracks(true)
     setError('')
     try {
       const data = await getMyTrackByDate(user.id, selectedDate)
@@ -43,13 +51,61 @@ export default function TrackerPage() {
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to load daily food history.')
     } finally {
-      setLoading(false)
+      setLoadingTracks(false)
     }
   }, [user?.id, selectedDate])
+
+  const loadFoods = async (searchText = '') => {
+    setLoadingFoods(true)
+    try {
+      const data = searchText.trim()
+        ? await searchFoodsByName(searchText)
+        : await getAllFoods()
+      setFoods(Array.isArray(data) ? data : [])
+    } catch {
+      // handled cleanly by empty state
+    } finally {
+      setLoadingFoods(false)
+    }
+  }
 
   useEffect(() => {
     loadTracks()
   }, [loadTracks])
+
+  useEffect(() => {
+    loadFoods()
+  }, [])
+
+  const categories = useMemo(() => {
+    const set = new Set(foods.map((f) => f.category).filter(Boolean))
+    return ['All', ...Array.from(set).sort()]
+  }, [foods])
+
+  const filteredFoods = useMemo(() => {
+    return foods.filter((f) => categoryFilter === 'All' || f.category === categoryFilter)
+  }, [foods, categoryFilter])
+
+  const handleQuickSearch = (e) => {
+    e.preventDefault()
+    loadFoods(query)
+  }
+
+  const handleTrackFood = async (food) => {
+    setAddingId(food._id)
+    setToast('')
+    setError('')
+    try {
+      await addFoodToTrack({ foodId: food._id, date: selectedDate })
+      setToast(`Added "${food.name}" to ${selectedDate}.`)
+      setSelectedFood(null)
+      await loadTracks()
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Could not add food to tracker.')
+    } finally {
+      setAddingId(null)
+    }
+  }
 
   const handleDeleteEntry = async (trackId, foodName) => {
     setRemovingId(trackId)
@@ -66,8 +122,6 @@ export default function TrackerPage() {
     }
   }
 
-  const totals = sumNutrition(tracks)
-
   const shiftDate = (offsetDays) => {
     const [y, m, d] = selectedDate.split('-').map(Number)
     const dt = new Date(y, m - 1, d + offsetDays)
@@ -77,192 +131,311 @@ export default function TrackerPage() {
     setSelectedDate(`${ny}-${nm}-${nd}`)
   }
 
+  const handleUpdateActivity = (deltaSteps, deltaBurned) => {
+    const next = saveDailyActivity(
+      user?.id,
+      {
+        steps: Math.max(0, activity.steps + deltaSteps),
+        caloriesBurned: Math.max(0, activity.caloriesBurned + deltaBurned)
+      },
+      selectedDate
+    )
+    setActivity(next)
+  }
+
+  const totals = sumNutrition(tracks)
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="space-y-6 pb-8">
+      {/* Header + Date Selector */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Daily <span className="text-[#34d399]">Food Tracker</span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Track Your <span className="text-[#4ade80]">Food &amp; Activity</span>
           </h1>
-          <p className="mt-1 text-sm text-emerald-100/65">
-            Viewing nutrition log for <strong className="text-white">{formatDisplayDate(selectedDate)}</strong>
+          <p className="mt-1 text-sm text-emerald-100/75">
+            Know what you eat, achieve your goals •{' '}
+            <strong className="text-white">{formatDisplayDate(selectedDate)}</strong>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => shiftDate(-1)}
-            className="px-3.5 py-2 rounded-xl bg-[#0b1b12] border border-emerald-500/20 text-xs font-semibold text-emerald-100 hover:border-emerald-400/40 cursor-pointer"
+            className="p-2.5 rounded-full glass-nav text-emerald-100 hover:text-white cursor-pointer"
+            title="Previous day"
           >
-            Previous Day
+            <ChevronLeft className="w-4 h-4" />
           </button>
-          <div className="flex items-center gap-2 bg-[#0b1b12] border border-emerald-500/30 rounded-xl px-3.5 py-2">
-            <CalendarDays className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-2 glass-nav rounded-full px-4 py-2">
+            <CalendarDays className="w-4 h-4 text-[#4ade80]" />
             <input
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="bg-transparent text-sm font-semibold text-white focus:outline-none"
+              className="bg-transparent text-xs font-bold text-white focus:outline-none"
             />
           </div>
           <button
             type="button"
+            onClick={() => shiftDate(1)}
+            className="p-2.5 rounded-full glass-nav text-emerald-100 hover:text-white cursor-pointer"
+            title="Next day"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
             onClick={() => setSelectedDate(getTodayIso())}
-            className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+            className="px-4 py-2 rounded-full bg-emerald-400/20 border border-emerald-300/35 text-xs font-bold text-[#86efac] hover:bg-emerald-400/30 cursor-pointer"
           >
             Today
           </button>
-          <Link
-            to="/foods"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white text-xs font-semibold shadow-md hover:brightness-110 transition"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Food</span>
-          </Link>
         </div>
       </div>
 
       {toast && (
-        <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/35 px-4 py-3 text-sm text-emerald-200 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="glass-card rounded-2xl border-emerald-400/40 px-4 py-3 text-sm text-emerald-100 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[#4ade80]" />
           <span>{toast}</span>
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl bg-rose-500/10 border border-rose-500/35 px-4 py-3 text-sm text-rose-200 flex items-center gap-2">
+        <div className="glass-card rounded-2xl border-rose-400/40 px-4 py-3 text-sm text-rose-200 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 text-rose-400" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Totals from actual tracked items */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Calories"
-          value={round1(totals.calories)}
-          unit="kcal"
-          subtitle={`${totals.items} logged ${totals.items === 1 ? 'meal' : 'meals'}`}
-          icon={Flame}
-          accent="emerald"
-        />
-        <StatCard
-          title="Protein"
-          value={round1(totals.protein)}
-          unit="g"
-          subtitle={`Iron: ${round1(totals.iron)} mg • Calcium: ${round1(totals.calcium)} mg`}
-          icon={Drumstick}
-          accent="teal"
-        />
-        <StatCard
-          title="Carbohydrates"
-          value={round1(totals.carbs)}
-          unit="g"
-          subtitle={`Fiber: ${round1(totals.fiber)} g • Sugar: ${round1(totals.sugar)} g`}
-          icon={Wheat}
-          accent="lime"
-        />
-        <StatCard
-          title="Fats"
-          value={round1(totals.fats)}
-          unit="g"
-          subtitle={`Potassium: ${round1(totals.potassium)} mg • Vit C: ${round1(totals.vitaminC)} mg`}
-          icon={Droplets}
-          accent="amber"
-        />
-      </div>
-
-      {/* Logged Foods List */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 overflow-hidden">
-        <div className="px-6 py-4 border-b border-emerald-500/15 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-white">Logged Meals</h2>
-          <span className="text-xs font-medium text-emerald-200/65">
-            {tracks.length} {tracks.length === 1 ? 'entry' : 'entries'}
-          </span>
-        </div>
-
-        {loading ? (
-          <div className="p-8 text-center text-sm text-emerald-200/60">Loading daily tracker...</div>
-        ) : tracks.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
-            <p className="text-base font-semibold text-white">No meals recorded for this date</p>
-            <p className="text-sm text-emerald-200/60">
-              Browse the food catalog to log your meals and compute nutrition totals.
-            </p>
-            <Link
-              to="/foods"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white text-sm font-semibold"
+      {/* Reference Top-Right Layout: Food Picker Grid (8 cols) + Meal Cart & Activity (4 cols) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left: Searchable Quick-Add Food Grid */}
+        <div className="xl:col-span-8 space-y-4">
+          <form onSubmit={handleQuickSearch} className="glass-card rounded-full p-1.5 flex items-center gap-2">
+            <Search className="w-4 h-4 text-emerald-200/70 ml-4 shrink-0" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search food (e.g. apple, rice, chicken)..."
+              className="flex-1 bg-transparent py-2 text-sm text-white placeholder:text-emerald-100/50 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="w-10 h-10 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] flex items-center justify-center hover:brightness-110 transition cursor-pointer shrink-0"
+              aria-label="Search foods"
             >
-              <Plus className="w-4 h-4" />
-              <span>Browse Foods</span>
-            </Link>
+              <Search className="w-4 h-4" />
+            </button>
+          </form>
+
+          {/* Category Pills */}
+          <div className="flex flex-wrap gap-2">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  categoryFilter === cat
+                    ? 'bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310]'
+                    : 'glass-nav text-emerald-100/80 hover:text-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
-        ) : (
-          <div className="divide-y divide-emerald-500/10">
-            {tracks.map((entry) => {
-              const food = entry.foodId
-              if (!food) return null
-              return (
+
+          {loadingFoods ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="h-44 rounded-3xl glass-card animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+              {filteredFoods.slice(0, 16).map((food) => (
                 <div
-                  key={entry._id}
-                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-emerald-500/5 transition"
+                  key={food._id}
+                  className="glass-card glass-card-hover rounded-3xl p-3 flex flex-col justify-between gap-2.5"
                 >
                   <button
                     type="button"
                     onClick={() => setSelectedFood(food)}
-                    className="flex items-center gap-4 text-left cursor-pointer"
+                    className="relative h-24 rounded-2xl overflow-hidden bg-black/30 cursor-pointer"
                   >
                     <img
                       src={food.image}
                       alt={food.name}
-                      className="w-14 h-14 rounded-xl object-cover shrink-0 border border-emerald-500/20"
+                      className="w-full h-full object-cover hover:scale-105 transition"
                     />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-base font-bold text-white">{food.name}</p>
-                        <span className="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-300">
-                          {food.category}
-                        </span>
-                      </div>
-                      <p className="text-xs text-emerald-200/60 mt-1">
-                        {food.servingSize} {food.servingUnit} • Logged at {formatDateTime(entry.createdAt)}
-                      </p>
-                    </div>
                   </button>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-5">
-                    <div className="flex items-center gap-4 text-xs">
-                      <div className="text-right">
-                        <p className="text-emerald-200/55">Calories</p>
-                        <p className="font-bold text-white">{food.calories} kcal</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-emerald-200/55">P / C / F</p>
-                        <p className="font-semibold text-emerald-300">
-                          {food.protein}g / {food.carbs}g / {food.fats}g
-                        </p>
-                      </div>
+                  <div className="flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">{food.name}</p>
+                      <p className="text-[11px] font-semibold text-emerald-200/75">
+                        {food.calories} kcal
+                      </p>
                     </div>
-
                     <button
                       type="button"
-                      disabled={removingId === entry._id}
-                      onClick={() => handleDeleteEntry(entry._id, food.name)}
-                      className="p-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 disabled:opacity-50 transition cursor-pointer"
-                      title="Remove from tracker"
+                      disabled={addingId === food._id}
+                      onClick={() => handleTrackFood(food)}
+                      className="w-7 h-7 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] flex items-center justify-center shrink-0 hover:scale-110 transition cursor-pointer disabled:opacity-50"
+                      title={`Add ${food.name} to tracker`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Plus className="w-4 h-4 stroke-[2.5]" />
                     </button>
                   </div>
                 </div>
-              )
-            })}
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Right: Your Meal Cart (Daily Tracked Foods + Totals) & Daily Activity */}
+        <aside className="xl:col-span-4 space-y-5 xl:sticky xl:top-24">
+          <div className="glass-card rounded-3xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <ShoppingBasket className="w-5 h-5 text-[#4ade80]" />
+                <h2 className="text-base font-bold text-white">Your Meal Cart</h2>
+              </div>
+              <span className="text-xs font-bold text-[#4ade80]">
+                {round1(totals.calories)} kcal
+              </span>
+            </div>
+
+            {/* Compact Totals Strip */}
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="glass-subcard rounded-2xl py-2">
+                <p className="text-[10px] text-emerald-100/60">Protein</p>
+                <p className="text-xs font-bold text-white">{round1(totals.protein)}g</p>
+              </div>
+              <div className="glass-subcard rounded-2xl py-2">
+                <p className="text-[10px] text-emerald-100/60">Carbs</p>
+                <p className="text-xs font-bold text-white">{round1(totals.carbs)}g</p>
+              </div>
+              <div className="glass-subcard rounded-2xl py-2">
+                <p className="text-[10px] text-emerald-100/60">Fats</p>
+                <p className="text-xs font-bold text-white">{round1(totals.fats)}g</p>
+              </div>
+            </div>
+
+            {/* Tracked Entries */}
+            {loadingTracks ? (
+              <p className="text-xs text-center text-emerald-100/60 py-6">
+                Loading your tracked meals...
+              </p>
+            ) : tracks.length === 0 ? (
+              <div className="py-8 text-center space-y-2 border border-dashed border-white/15 rounded-2xl px-4">
+                <Flame className="w-7 h-7 text-[#4ade80] mx-auto opacity-80" />
+                <p className="text-sm font-semibold text-white">No meals logged for this date</p>
+                <p className="text-xs text-emerald-100/65">
+                  Tap <strong className="text-white">+</strong> on any food item to log your meal nutrition.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                {tracks.map((entry) => {
+                  const food = entry.foodId
+                  if (!food) return null
+                  return (
+                    <div
+                      key={entry._id}
+                      className="glass-subcard rounded-2xl p-2.5 flex items-center justify-between gap-2.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFood(food)}
+                        className="flex items-center gap-2.5 text-left min-w-0 flex-1 cursor-pointer"
+                      >
+                        <img
+                          src={food.image}
+                          alt={food.name}
+                          className="w-10 h-10 rounded-xl object-cover shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-white truncate">{food.name}</p>
+                          <p className="text-[10px] text-emerald-200/65 truncate">
+                            {food.calories} kcal • {formatDateTime(entry.createdAt)}
+                          </p>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={removingId === entry._id}
+                        onClick={() => handleDeleteEntry(entry._id, food.name)}
+                        className="p-1.5 rounded-xl bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 disabled:opacity-50 cursor-pointer shrink-0"
+                        title="Remove entry"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
-        )}
+
+          {/* Daily Activity Quick Logger */}
+          <div className="glass-card rounded-3xl p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Footprints className="w-4 h-4 text-[#4ade80]" />
+                <h3 className="text-sm font-bold text-white">Daily Steps &amp; Burn</h3>
+              </div>
+              <span className="text-xs text-emerald-200/70">
+                Goal: {goals.stepsGoal.toLocaleString()}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="glass-subcard rounded-2xl p-3">
+                <p className="text-[11px] text-emerald-100/65">Steps</p>
+                <p className="text-lg font-extrabold text-white">
+                  {activity.steps.toLocaleString()}
+                </p>
+              </div>
+              <div className="glass-subcard rounded-2xl p-3">
+                <p className="text-[11px] text-emerald-100/65">Cals Burned</p>
+                <p className="text-lg font-extrabold text-[#4ade80]">
+                  {activity.caloriesBurned} kcal
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => handleUpdateActivity(1000, 45)}
+                className="flex-1 py-2 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs font-bold hover:brightness-110 transition cursor-pointer"
+              >
+                +1,000 Steps
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateActivity(-1000, -45)}
+                className="px-3.5 py-2 rounded-full bg-white/10 text-xs font-semibold text-white hover:bg-white/15 transition cursor-pointer"
+              >
+                -1k
+              </button>
+            </div>
+          </div>
+        </aside>
       </div>
 
-      <FoodDetailsModal food={selectedFood} onClose={() => setSelectedFood(null)} />
+      <FoodDetailsModal
+        food={selectedFood}
+        onClose={() => setSelectedFood(null)}
+        onAddTrack={handleTrackFood}
+        adding={Boolean(addingId)}
+      />
     </div>
   )
 }

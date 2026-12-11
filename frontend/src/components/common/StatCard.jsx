@@ -8,34 +8,34 @@ export default function StatCard({
   badge
 }) {
   const accentMap = {
-    emerald: 'from-emerald-500/20 to-green-500/5 border-emerald-500/25 text-emerald-400',
-    lime: 'from-lime-500/20 to-emerald-500/5 border-lime-500/25 text-lime-400',
-    teal: 'from-teal-500/20 to-emerald-500/5 border-teal-500/25 text-teal-400',
-    amber: 'from-amber-500/20 to-orange-500/5 border-amber-500/25 text-amber-400',
-    rose: 'from-rose-500/20 to-red-500/5 border-rose-500/25 text-rose-400'
+    emerald: 'from-emerald-400/25 to-green-500/10 border-emerald-400/30 text-emerald-300',
+    lime: 'from-lime-400/25 to-emerald-500/10 border-lime-400/30 text-lime-300',
+    teal: 'from-teal-400/25 to-emerald-500/10 border-teal-400/30 text-teal-300',
+    amber: 'from-amber-400/25 to-orange-500/10 border-amber-400/30 text-amber-300',
+    rose: 'from-rose-400/25 to-red-500/10 border-rose-400/30 text-rose-300'
   }
 
   return (
-    <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 p-5 shadow-[0_12px_32px_rgba(0,0,0,0.3)] hover:border-emerald-400/35 transition-all">
+    <div className="glass-card glass-card-hover rounded-3xl p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200/60">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-100/70">
             {title}
           </p>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
               {value}
             </span>
-            {unit && <span className="text-xs font-medium text-emerald-300/70">{unit}</span>}
+            {unit && <span className="text-xs font-medium text-emerald-200/75">{unit}</span>}
           </div>
           {subtitle && (
-            <p className="mt-1.5 text-xs text-emerald-100/55">{subtitle}</p>
+            <p className="mt-1.5 text-xs text-emerald-100/65">{subtitle}</p>
           )}
         </div>
 
         {Icon && (
           <div
-            className={`w-11 h-11 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${
+            className={`w-11 h-11 rounded-2xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${
               accentMap[accent] || accentMap.emerald
             }`}
           >
@@ -44,7 +44,7 @@ export default function StatCard({
         )}
       </div>
 
-      {badge && <div className="mt-3 pt-3 border-t border-emerald-500/10">{badge}</div>}
+      {badge && <div className="mt-3 pt-3 border-t border-white/10">{badge}</div>}
     </div>
   )
 }

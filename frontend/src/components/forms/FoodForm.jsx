@@ -132,7 +132,7 @@ export default function FoodForm({
       )}
 
       {/* Basic Info */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 p-6 space-y-5">
+      <div className="glass-card rounded-3xl p-6 space-y-5">
         <h2 className="text-base font-bold text-white border-b border-emerald-500/15 pb-3">
           Core Dish Information
         </h2>
@@ -255,7 +255,7 @@ export default function FoodForm({
       </div>
 
       {/* Nutrition Facts */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 p-6 space-y-5">
+      <div className="glass-card rounded-3xl p-6 space-y-5">
         <h2 className="text-base font-bold text-white border-b border-emerald-500/15 pb-3">
           Macronutrients &amp; Micronutrients (All Required by Schema)
         </h2>

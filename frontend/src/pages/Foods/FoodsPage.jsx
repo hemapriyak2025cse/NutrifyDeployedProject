@@ -1,9 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Plus, Leaf, Flame, Calendar, CheckCircle2, AlertCircle, Eye } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import {
+  Search,
+  Plus,
+  Leaf,
+  Flame,
+  Calendar,
+  CheckCircle2,
+  AlertCircle,
+  Eye,
+  ArrowRight
+} from 'lucide-react'
 import { getAllFoods, searchFoodsByName } from '../../services/foodService'
 import { addFoodToTrack } from '../../services/trackService'
 import { getTodayIso } from '../../utils/nutrition'
 import FoodDetailsModal from '../../components/common/FoodDetailsModal'
+
+const PROMO_BOWL_IMG =
+  'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80'
 
 export default function FoodsPage() {
   const [foods, setFoods] = useState([])
@@ -60,7 +74,7 @@ export default function FoodsPage() {
     setError('')
     try {
       await addFoodToTrack({ foodId: food._id, date: trackDate })
-      setToast(`Added "${food.name}" to tracker for ${trackDate}.`)
+      setToast(`Added "${food.name}" to your tracker for ${trackDate}.`)
       setSelectedFood(null)
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to add food to tracker.')
@@ -70,218 +84,239 @@ export default function FoodsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Nutrition <span className="text-[#34d399]">Food Explorer</span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Explore <span className="text-[#4ade80]">Food Library</span>
           </h1>
-          <p className="mt-1 text-sm text-emerald-100/65">
-            Browse verified foods, inspect full micronutrients, and log servings to your daily tracker.
+          <p className="mt-1 text-sm text-emerald-100/75">
+            Healthy choices for a balanced life — inspect micronutrients or log meals in one click.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 bg-[#0b1b12] border border-emerald-500/25 rounded-xl px-3.5 py-2">
-          <Calendar className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs text-emerald-200/70 font-medium">Log Date:</span>
+        <div className="flex items-center gap-2.5 glass-nav rounded-full px-4 py-2 self-start lg:self-auto">
+          <Calendar className="w-4 h-4 text-[#4ade80]" />
+          <span className="text-xs text-emerald-100/75 font-medium">Log Date:</span>
           <input
             type="date"
             value={trackDate}
             onChange={(e) => setTrackDate(e.target.value)}
-            className="bg-transparent text-sm font-semibold text-white focus:outline-none"
+            className="bg-transparent text-xs font-bold text-white focus:outline-none"
           />
         </div>
       </div>
 
-      {/* Search + Filters */}
-      <div className="rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 p-4 space-y-4">
-        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-emerald-300/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search foods by name..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#06110b] border border-emerald-500/25 text-sm text-white placeholder:text-emerald-100/35 focus:outline-none focus:border-emerald-400"
-            />
-          </div>
-          <div className="flex gap-2">
+      {/* Category & Diet Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat) => (
             <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white text-sm font-semibold hover:brightness-110 transition cursor-pointer"
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                categoryFilter === cat
+                  ? 'bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] shadow-[0_0_16px_rgba(74,222,128,0.35)]'
+                  : 'glass-nav text-emerald-50/80 hover:text-white'
+              }`}
             >
-              Search
+              {cat}
             </button>
-            {query && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('')
-                  fetchFoods('')
-                }}
-                className="px-4 py-2.5 rounded-xl border border-emerald-500/25 text-sm font-medium text-emerald-100 hover:bg-emerald-500/10 cursor-pointer"
-              >
-                Reset
-              </button>
-            )}
-          </div>
-        </form>
+          ))}
+        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  categoryFilter === cat
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-[#07130c] border border-emerald-500/15 text-emerald-100/70 hover:text-white'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {['All', 'Vegetarian', 'Non-Vegetarian'].map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => setTypeFilter(type)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                  typeFilter === type
-                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
-                    : 'bg-[#07130c] border-emerald-500/15 text-emerald-100/65 hover:text-white'
-                }`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
+        <div className="flex items-center gap-1.5 glass-nav rounded-full p-1">
+          {['All', 'Vegetarian', 'Non-Vegetarian'].map((type) => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => setTypeFilter(type)}
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                typeFilter === type
+                  ? 'bg-[#4ade80] text-[#052310]'
+                  : 'text-emerald-100/75 hover:text-white'
+              }`}
+            >
+              {type === 'Non-Vegetarian' ? 'Non-Veg' : type}
+            </button>
+          ))}
         </div>
       </div>
 
       {toast && (
-        <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/35 px-4 py-3 text-sm text-emerald-200 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>{toast}</span>
+        <div className="glass-card rounded-2xl border-emerald-400/40 px-4 py-3 text-sm text-emerald-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#4ade80]" />
+            <span>{toast}</span>
+          </div>
+          <Link to="/tracker" className="text-xs font-bold text-[#4ade80] hover:underline">
+            View Tracker →
+          </Link>
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl bg-rose-500/10 border border-rose-500/35 px-4 py-3 text-sm text-rose-200 flex items-center gap-2">
+        <div className="glass-card rounded-2xl border-rose-400/40 px-4 py-3 text-sm text-rose-200 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 text-rose-400" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Food Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="h-72 rounded-2xl bg-[#0b1b12]/60 border border-emerald-500/10 animate-pulse"
-            />
-          ))}
-        </div>
-      ) : filteredFoods.length === 0 ? (
-        <div className="rounded-2xl bg-[#0b1b12] border border-emerald-500/15 p-12 text-center">
-          <p className="text-base font-semibold text-white">No foods found</p>
-          <p className="text-sm text-emerald-200/60 mt-1">
-            Try clearing your filters or searching with another term.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredFoods.map((food) => (
-            <div
-              key={food._id}
-              className="group rounded-2xl bg-[#0b1b12]/90 border border-emerald-500/15 overflow-hidden hover:border-emerald-400/40 transition-all flex flex-col shadow-lg"
-            >
-              <div className="relative h-44 bg-[#07130c] overflow-hidden">
-                <img
-                  src={food.image}
-                  alt={food.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b1b12] via-transparent to-black/30" />
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/60 backdrop-blur-sm border border-white/15 text-emerald-200">
-                    {food.category}
-                  </span>
-                </div>
-                <span
-                  className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold backdrop-blur-sm border flex items-center gap-1 ${
-                    food.foodType === 'Vegetarian'
-                      ? 'bg-emerald-950/80 border-emerald-400/40 text-emerald-300'
-                      : 'bg-amber-950/80 border-amber-400/40 text-amber-300'
-                  }`}
-                >
-                  <Leaf className="w-3 h-3" />
-                  {food.foodType === 'Vegetarian' ? 'Veg' : 'Non-Veg'}
-                </span>
-              </div>
-
-              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-bold text-white leading-snug">{food.name}</h3>
-                    <span className="text-xs font-medium text-emerald-200/70 shrink-0">
-                      {food.servingSize} {food.servingUnit}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-4 gap-2 text-center">
-                    <div className="rounded-xl bg-[#07130c] border border-emerald-500/15 py-2">
-                      <p className="text-[10px] text-emerald-200/55 flex items-center justify-center gap-0.5">
-                        <Flame className="w-3 h-3 text-emerald-400" /> kcal
-                      </p>
-                      <p className="text-sm font-bold text-white mt-0.5">{food.calories}</p>
-                    </div>
-                    <div className="rounded-xl bg-[#07130c] border border-emerald-500/15 py-2">
-                      <p className="text-[10px] text-emerald-200/55">Protein</p>
-                      <p className="text-sm font-bold text-teal-300 mt-0.5">{food.protein}g</p>
-                    </div>
-                    <div className="rounded-xl bg-[#07130c] border border-emerald-500/15 py-2">
-                      <p className="text-[10px] text-emerald-200/55">Carbs</p>
-                      <p className="text-sm font-bold text-lime-300 mt-0.5">{food.carbs}g</p>
-                    </div>
-                    <div className="rounded-xl bg-[#07130c] border border-emerald-500/15 py-2">
-                      <p className="text-[10px] text-emerald-200/55">Fats</p>
-                      <p className="text-sm font-bold text-amber-300 mt-0.5">{food.fats}g</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedFood(food)}
-                    className="flex-1 py-2.5 rounded-xl border border-emerald-500/25 text-xs font-semibold text-emerald-100 hover:bg-emerald-500/10 flex items-center justify-center gap-1.5 transition cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>Details</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={addingId === food._id}
-                    onClick={() => handleAddFood(food)}
-                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white text-xs font-semibold hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-1.5 transition cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{addingId === food._id ? 'Adding...' : 'Track Food'}</span>
-                  </button>
-                </div>
-              </div>
+      {/* Main Layout: 9 cols Food Grid + 3 cols Search & Promo Card matching reference */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="xl:col-span-9">
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="h-64 rounded-3xl glass-card animate-pulse" />
+              ))}
             </div>
-          ))}
+          ) : filteredFoods.length === 0 ? (
+            <div className="glass-card rounded-3xl p-12 text-center">
+              <p className="text-base font-semibold text-white">No foods found</p>
+              <p className="text-sm text-emerald-100/65 mt-1">
+                Try clearing your filters or searching with another keyword.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredFoods.map((food) => (
+                <div
+                  key={food._id}
+                  className="group glass-card glass-card-hover rounded-3xl overflow-hidden flex flex-col"
+                >
+                  <div className="relative h-40 overflow-hidden bg-black/30">
+                    <img
+                      src={food.image}
+                      alt={food.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#081a0f] via-transparent to-black/30" />
+
+                    <span
+                      className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold backdrop-blur-md border flex items-center gap-1 ${
+                        food.foodType === 'Vegetarian'
+                          ? 'bg-emerald-950/75 border-emerald-400/40 text-emerald-300'
+                          : 'bg-amber-950/75 border-amber-400/40 text-amber-300'
+                      }`}
+                    >
+                      <Leaf className="w-3 h-3" />
+                      {food.foodType === 'Vegetarian' ? 'Veg' : 'Non-Veg'}
+                    </span>
+
+                    <button
+                      type="button"
+                      disabled={addingId === food._id}
+                      onClick={() => handleAddFood(food)}
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] flex items-center justify-center shadow-lg hover:scale-110 transition cursor-pointer disabled:opacity-60"
+                      title="Quick add to tracker"
+                    >
+                      <Plus className="w-4 h-4 stroke-[2.5]" />
+                    </button>
+                  </div>
+
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-base font-bold text-white leading-snug">
+                          {food.name}
+                        </h3>
+                        <span className="text-xs font-bold text-[#4ade80] shrink-0 flex items-center gap-0.5">
+                          <Flame className="w-3.5 h-3.5" />
+                          {food.calories} kcal
+                        </span>
+                      </div>
+                      <p className="text-xs text-emerald-100/65 mt-0.5">
+                        {food.category} • {food.servingSize} {food.servingUnit}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-emerald-100/80 pt-2 border-t border-white/10">
+                      <span>P: {food.protein}g</span>
+                      <span>C: {food.carbs}g</span>
+                      <span>F: {food.fats}g</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFood(food)}
+                        className="text-[#4ade80] font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>Details</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-      )}
+
+        {/* Right Side Panel: Search + Eat Healthy Live Better Promo */}
+        <aside className="xl:col-span-3 space-y-5 xl:sticky xl:top-24">
+          <div className="glass-card rounded-3xl p-5 space-y-3">
+            <h2 className="text-sm font-bold text-white">Search Catalog</h2>
+            <form onSubmit={handleSearch} className="space-y-2.5">
+              <div className="relative">
+                <Search className="w-4 h-4 text-emerald-200/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search foods..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white/10 border border-white/15 text-sm text-white placeholder:text-emerald-100/50 focus:outline-none focus:border-[#4ade80]"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="flex-1 py-2 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs font-bold hover:brightness-110 transition cursor-pointer"
+                >
+                  Search
+                </button>
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('')
+                      fetchFoods('')
+                    }}
+                    className="px-4 py-2 rounded-full bg-white/10 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
+
+          <div className="glass-card rounded-3xl p-6 text-center space-y-4 overflow-hidden">
+            <div>
+              <h3 className="text-2xl font-extrabold text-white leading-tight">
+                Eat Healthy <br />
+                <span className="text-[#4ade80]">Live Better</span>
+              </h3>
+              <p className="text-xs text-emerald-100/75 mt-2">
+                Good food, Good mood <span aria-hidden="true">❤️</span>
+              </p>
+            </div>
+
+            <img
+              src={PROMO_BOWL_IMG}
+              alt="Healthy bowl"
+              className="w-40 h-40 mx-auto rounded-full object-cover border-2 border-emerald-400/35 shadow-[0_12px_30px_rgba(0,0,0,0.5)]"
+            />
+
+            <Link
+              to="/tracker"
+              className="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-full bg-gradient-to-r from-[#4ade80] to-[#22c55e] text-[#052310] text-xs font-bold shadow-[0_0_20px_rgba(74,222,128,0.35)] hover:brightness-110 transition"
+            >
+              <span>Open Meal Cart</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </aside>
+      </div>
 
       <FoodDetailsModal
         food={selectedFood}

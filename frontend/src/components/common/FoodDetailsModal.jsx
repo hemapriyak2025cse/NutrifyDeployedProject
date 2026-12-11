@@ -21,7 +21,7 @@ export default function FoodDetailsModal({ food, onClose, onAddTrack, adding = f
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-3xl bg-[#0a1910] border border-emerald-500/25 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+        className="w-full max-w-2xl rounded-3xl glass-card overflow-hidden max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header image */}
